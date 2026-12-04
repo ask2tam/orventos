@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es" class="bloqueado">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PROM Recoleta 2026</title>
+<meta name="description" content="Fiesta de promoción SS.CC. Recoleta · sábado 5 de diciembre, 8:00 p. m. · Fundo Antonieta, Pachacamac.">
+<meta property="og:title" content="PROM Recoleta 2026 · Tu pase de ingreso">
+<meta property="og:description" content="Sábado 5 de diciembre · 8:00 p. m. · Fundo Antonieta. Confirma y elige tu mesa.">
+<meta property="og:image" content="https://invitaciones.parteydetalles.com/recoletaprom2026/miniatura.jpg">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<!-- recoletaprom2026 · portada (ticket de 2 cuerpos) + invitación de Canva + RSVP con «Elige tu mesa» · motor v1.3.4
+     Antes de pyd-config.js: el crédito se muestra al final (no encima del ticket) y las animaciones corren aunque el sistema pida «reducir movimiento». -->
+<script>window.PYD_SIN_CREDITO = true; window.PYD_SIEMPRE_ANIMAR = true;</script>
+<script src="../v1/assets/pyd-config.js"></script>
+<script src="../v1/assets/boda-api.js"></script>
+<link rel="preconnect" href="https://oydjnnbdwtbyufsqrqyh.supabase.co">
+<!-- Lo indispensable para mostrar la portada: empieza a bajar desde el <head> -->
+<link rel="preload" as="image" href="assets/fondo_poster.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/ticket_arriba.png"><link rel="preload" as="image" href="assets/ticket_abajo.png">
+<link rel="preload" as="image" href="assets/c7ed7fec2bd3f103e7c0993c3704a3fd.png">
+<link rel="preload" as="font" type="font/woff" href="assets/a0d57aef5118284777075433f1931ba3.woff" crossorigin>
+<link rel="preload" as="font" type="font/woff" href="assets/3727f35d67e8cb4d2a49a8283d863dc1.woff" crossorigin>
+<link rel="preload" as="font" type="font/woff" href="assets/abdff710f629be6df745fd5373de4016.woff" crossorigin>
+<style id="fuentes-portada">
+/* Tipografías ORIGINALES del diseño (las mismas del export de Canva): PROM · RECOLETA · 05 / DICIEMBRE */
+@font-face{font-family:"YAEQ9V2-LIk_0";font-weight:100 900;font-style:normal;font-display:block;src:url(assets/a0d57aef5118284777075433f1931ba3.woff) format("woff")}
+@font-face{font-family:"YADZ-TJEa2U_1";font-weight:100 900;font-style:normal;font-display:block;src:url(assets/3727f35d67e8cb4d2a49a8283d863dc1.woff) format("woff")}
+@font-face{font-family:"YAFdJii6DvE_0";font-weight:600 900;font-style:normal;font-display:block;src:url(assets/abdff710f629be6df745fd5373de4016.woff) format("woff")}
+@font-face{font-family:"YAFdJii6DvE_0";font-weight:100 500;font-style:normal;font-display:swap;src:url(assets/a07123f92c6eafe141ce4508405077d4.woff) format("woff")}
+</style>
+<style id="fuentes-canva"></style><!-- @font-face del export de Canva: dentro de un Shadow DOM Chrome los ignora, por eso viven aquí -->
+<style>
+  :root { --cian: #53E4E0; --tinta: #1A1919; --papel: #F0FFFD; --esc: 1; --ancho-canva: min(100vw, 560px);
+          /* ancho del ticket: cabe a lo alto y a lo ancho en cualquier pantalla */
+          --w: min(84vw, 360px, calc((100svh - 84px) / 2.06)); --u: calc(var(--w) / 454); }
+  @supports not (height: 100svh) { :root { --w: min(84vw, 360px, calc((100vh - 84px) / 2.06)); } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #000; color: #fff; }
+  html.bloqueado, html.bloqueado body { overflow: hidden !important; height: 100%; }
+  html.bloqueado body { touch-action: none; }
+  [hidden] { display: none !important; }
+
+  /* ---------------- cargador ---------------- */
+  #cargador { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: #000; transition: opacity .5s ease; }
+  #cargador.fuera { opacity: 0; pointer-events: none; }
+  #cargador svg { width: 74px; height: 74px; transform: rotate(-90deg); }
+  #cargador circle { fill: none; stroke-width: 4; }
+  #cargador .pista-c { stroke: rgba(83, 228, 224, .18); }
+  #cargador .avance { stroke: var(--cian); stroke-linecap: round; transition: stroke-dashoffset .2s linear; }
+  #cargador span { position: absolute; font: 600 12px/1 system-ui, sans-serif; letter-spacing: .1em; color: var(--cian); }
+
+  /* ---------------- portada: fondo de bolas + ticket de 2 cuerpos ---------------- */
+  #portada { position: fixed; inset: 0; z-index: 40; overflow: hidden; display: grid; place-items: center; background: #000; }
+  #portada.saliendo { pointer-events: none; }
+  .fondo { position: absolute; inset: -2%; background: #000 url('assets/fondo_poster.jpg') center / cover no-repeat;
+           transform: scale(1); transition: transform 2.6s cubic-bezier(.22, .7, .2, 1), filter 2.6s ease; }
+  .fondo video { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .8s ease; }
+  .fondo video.ok { opacity: 1; }
+  #portada.saliendo .fondo { transform: scale(1.14); filter: brightness(1.15); }
+
+  .ticket { position: relative; width: var(--w); color: var(--tinta); filter: drop-shadow(0 18px 28px rgba(0,0,0,.55));
+            opacity: 0; transform: translateY(26px) scale(.96); transition: opacity .9s ease, transform 1.1s cubic-bezier(.2, .8, .2, 1); }
+  #portada.lista .ticket { opacity: 1; transform: none; }
+  .cuerpo { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center;
+            border-style: solid; border-color: transparent; }
+  /* Las dos mitades de la imagen original del ticket (picos, perforación y código de barras intactos): el centro se estira con el contenido */
+  .arriba { border-width: calc(32 * var(--u)) 0 calc(16 * var(--u)) 0; border-image: url('assets/ticket_arriba.png') 32 0 16 0 fill stretch;
+            padding: calc(20 * var(--u)) calc(30 * var(--u)) calc(22 * var(--u)); }
+  .abajo  { border-width: calc(140 * var(--u)) 0 calc(44 * var(--u)) 0; border-image: url('assets/ticket_abajo.png') 140 0 44 0 fill stretch;
+            padding: calc(10 * var(--u)) calc(30 * var(--u)) calc(6 * var(--u)); margin-top: -1px; }
+  .logo { width: calc(205 * var(--u)); height: auto; display: block; margin: 0 auto calc(4 * var(--u)); }
+  .t-prom { font: 400 calc(64 * var(--u)) / 1 "YAEQ9V2-LIk_0", Impact, sans-serif; letter-spacing: .02em; margin-top: calc(6 * var(--u)); }
+  .t-reco { font: 400 calc(46 * var(--u)) / 1.05 "YADZ-TJEa2U_1", "Arial Narrow", sans-serif; color: var(--cian); margin-top: calc(4 * var(--u)); }
+  .t-dia  { font: 700 calc(104 * var(--u)) / .95 "YAFdJii6DvE_0", "Arial Black", sans-serif; letter-spacing: -.04em; margin-top: calc(10 * var(--u)); }
+  .t-mes  { font: 700 calc(33 * var(--u)) / 1 "YAFdJii6DvE_0", "Arial Black", sans-serif; letter-spacing: -.04em; margin-top: calc(8 * var(--u)); }
+  .t-pase { margin: 0; font: 700 calc(30 * var(--u)) / 1 "YAFdJii6DvE_0", "Arial Black", sans-serif; letter-spacing: -.04em; color: #2bc7c2; }
+  .t-nombre { display: block; margin-top: calc(7 * var(--u)); font: 700 calc(21 * var(--u)) / 1.15 "YAFdJii6DvE_0", system-ui, sans-serif; letter-spacing: -.02em; color: var(--tinta); }
+  .t-nombre:empty { display: none; }
+
+  /* ---------------- los DOS botones: deben verse como botones (y se turnan para llamar la atención) ---------------- */
+  .cta { all: unset; box-sizing: border-box; position: relative; overflow: hidden; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+         gap: calc(10 * var(--u)); width: 100%; min-height: max(44px, calc(62 * var(--u))); padding: calc(12 * var(--u)) calc(18 * var(--u));
+         border-radius: 999px; font: 700 calc(25 * var(--u)) / 1.05 "YAFdJii6DvE_0", "Arial Black", sans-serif; letter-spacing: -.02em; text-transform: uppercase;
+         box-shadow: 0 calc(5 * var(--u)) 0 rgba(0,0,0,.28); transition: transform .15s ease, box-shadow .15s ease; }
+  .cta:active { transform: translateY(calc(3 * var(--u))); box-shadow: 0 calc(2 * var(--u)) 0 rgba(0,0,0,.28); }
+  .cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .cta svg { width: calc(26 * var(--u)); height: calc(26 * var(--u)); flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .cta-inv  { margin-top: calc(20 * var(--u)); background: var(--tinta); color: var(--cian); }
+  .cta-rsvp { margin-top: calc(14 * var(--u)); background: var(--cian); color: var(--tinta); }
+  .cta small { display: block; font-size: .62em; letter-spacing: .02em; opacity: .85; text-transform: none; font-weight: 600; margin-top: 2px; }
+  .cta .txt { display: flex; flex-direction: column; align-items: center; }
+  /* destello que cruza el botón + pulso; los botones se turnan (uno y luego el otro) */
+  .cta::before { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; transform: skewX(-20deg);
+                 background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); animation: destello 3.2s ease-in-out infinite; }
+  .cta-rsvp::before { animation-delay: 1.6s; }
+  .cta::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgba(83,228,224,.75); animation: anillo 3.2s ease-out infinite; }
+  .cta-inv::after { box-shadow: 0 0 0 0 rgba(26,25,25,.6); }
+  .cta-rsvp::after { animation-delay: 1.6s; }
+  @keyframes destello { 0%, 15% { left: -60%; } 45%, 100% { left: 130%; } }
+  @keyframes anillo { 0% { box-shadow: 0 0 0 0 rgba(83,228,224,.7); } 40%, 100% { box-shadow: 0 0 0 calc(14 * var(--u)) rgba(83,228,224,0); } }
+  .lat { animation: latido 3.2s ease-in-out infinite; }
+  .cta-rsvp.lat { animation-delay: 1.6s; }
+  @keyframes latido { 0%, 30%, 100% { transform: scale(1); } 8% { transform: scale(1.05); } 16% { transform: scale(.985); } 22% { transform: scale(1.025); } }
+  /* v1.3.5 · dedo índice que «toca» un botón y luego el otro (con onda al tocar): que quede claro que son DOS botones */
+  .mano { position: absolute; z-index: 3; right: calc(14 * var(--u)); width: calc(66 * var(--u)); height: calc(66 * var(--u)); pointer-events: none;
+          opacity: 0; transition: top .75s cubic-bezier(.3, 1.3, .5, 1), opacity .4s; }
+  .mano svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); }
+  .mano .dedo { transform-origin: 48% 30%; animation: toca 1.6s ease-in-out infinite; }
+  .mano .onda { transform-origin: 11.5px 4.2px; transform-box: view-box; fill: none; stroke: #fff; stroke-width: 1.4; opacity: 0; animation: onda 1.6s ease-out infinite; }
+  .mano.ver { opacity: 1; }
+  @keyframes toca { 0%, 100% { transform: translate(0, 0) scale(1); } 40% { transform: translate(-3%, -9%) scale(1); } 55% { transform: translate(-3%, -9%) scale(.9); } 70% { transform: translate(-3%, -9%) scale(1); } }
+  @keyframes onda { 0%, 50% { opacity: 0; transform: scale(.4); } 56% { opacity: .95; } 100% { opacity: 0; transform: scale(2.4); } }
+
+  /* ---------------- el ticket se desprende por la perforación ---------------- */
+  .ticket.rasga .arriba { animation: sube 1.5s cubic-bezier(.5, 0, .75, .25) forwards; }
+  .ticket.rasga .abajo  { animation: baja 1.5s cubic-bezier(.5, 0, .75, .25) forwards; }
+  .ticket.rasga .mano { opacity: 0 !important; transition: opacity .2s; }
+  @keyframes sube { 0% { transform: none; } 22% { transform: translate(-1.5%, -14px) rotate(-3deg); } 100% { transform: translate(-14%, -115vh) rotate(-16deg); opacity: .9; } }
+  @keyframes baja { 0% { transform: none; } 22% { transform: translate(1.5%, 16px) rotate(4deg); } 100% { transform: translate(16%, 115vh) rotate(18deg); opacity: .9; } }
+
+  /* ---------------- invitación (Canva en Shadow DOM) + sección del RSVP ---------------- */
+  #invitacion { position: relative; z-index: 1; visibility: hidden; background: transparent; }
+  /* v1.3.5 · fondo de bolas FIJO a pantalla completa detrás de la invitación (en PC ya no queda como una franja) */
+  #fondo-fijo { position: fixed; inset: 0; z-index: 0; background: #000 url('assets/fondo_poster.jpg') center / cover no-repeat; pointer-events: none; }
+  #fondo-fijo video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #fondo-fijo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,.55) 100%); }
+  video::-webkit-media-controls, video::-webkit-media-controls-start-playback-button, video::-webkit-media-controls-panel { display: none !important; -webkit-appearance: none; }
+  #invitacion.visible { visibility: visible; }
+  #inv { display: block; position: relative; }
+  #rsvp-seccion { position: relative; width: var(--ancho-canva); margin: -1px auto 0; padding: calc(40px * var(--esc)) 0 calc(30px * var(--esc));
+                  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 90px, rgba(0,0,0,.72) 100%); }
+  .rsvp-cab { text-align: center; padding: 0 18px; }
+  .rsvp-cab h2 { margin: 0; font: 400 calc(44px * var(--esc)) / 1.05 "YAEQ9V2-LIk_0", Impact, sans-serif; color: var(--cian); letter-spacing: .02em; }
+  .rsvp-cab p { margin: 10px auto 18px; max-width: 34em; font: 500 calc(14px * var(--esc)) / 1.45 system-ui, sans-serif; color: rgba(255,255,255,.82); }
+  .rsvp-cab p b { color: #fff; }
+  .rsvp-cab p .cierre { display: block; margin-top: 6px; color: var(--cian); font-weight: 600; }
+  .rsvp-anim { opacity: 0; transform: translateY(18px); transition: opacity 1s ease, transform 1s cubic-bezier(.16, 1, .3, 1); }
+  .rsvp-anim.visible { opacity: 1; transform: none; }
+  #rsvp { width: 100%; --rsvp-relleno: 0 calc(16px * var(--esc)) 0; }
+  [data-credito] { height: 70px; }
+
+  /* ---------------- música ---------------- */
+  #musica { position: fixed; z-index: 50; right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom));
+            width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(83,228,224,.7); background: rgba(0,0,0,.6); color: var(--cian);
+            display: grid; place-items: center; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+            opacity: 0; transform: scale(.6); transition: opacity .6s ease, transform .6s cubic-bezier(.3, 1.5, .5, 1); }
+  #musica.ver { opacity: 1; transform: none; }
+  #musica svg { width: 22px; height: 22px; fill: currentColor; }
+  #musica .barras { display: flex; gap: 3px; align-items: flex-end; height: 18px; }
+  #musica .barras i { width: 3px; background: currentColor; border-radius: 2px; animation: eq 1s ease-in-out infinite; }
+  #musica .barras i:nth-child(2) { animation-delay: .2s; } #musica .barras i:nth-child(3) { animation-delay: .4s; } #musica .barras i:nth-child(4) { animation-delay: .1s; }
+  @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 18px; } }
+  #musica:not(.suena) .barras { display: none; } #musica.suena .play { display: none; }
+  #musica:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<div id="cargador" role="status" aria-label="Cargando">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="pista-c" cx="50" cy="50" r="46"/><circle class="avance" id="anillo" cx="50" cy="50" r="46"/></svg>
+  <span id="pct">0%</span>
+</div>
+
+<section id="portada" aria-label="PROM Recoleta 2026">
+  <div class="fondo" id="fondo"><video id="fondo-video" muted playsinline loop preload="auto" poster="assets/fondo_poster.jpg" aria-hidden="true"></video></div>
+  <div class="ticket" id="ticket">
+    <div class="cuerpo arriba" id="t-arriba">
+      <img class="logo" src="assets/c7ed7fec2bd3f103e7c0993c3704a3fd.png" alt="Orventos Producciones" draggable="false">
+      <div class="t-prom">PROM</div>
+      <div class="t-reco">RECOLETA</div>
+      <div class="t-dia">05</div>
+      <div class="t-mes">DICIEMBRE</div>
+      <button class="cta cta-inv lat" id="b-inv" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="txt">Ver invitación</span>
+      </button>
+    </div>
+    <div class="cuerpo abajo" id="t-abajo">
+      <p class="t-pase">PASE DE INGRESO<span class="t-nombre" id="t-nombre"></span></p>
+      <button class="cta cta-rsvp lat" id="b-rsvp" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <span class="txt">¡Confirma y checa tu mesa!</span>
+      </button>
+    </div>
+    <span class="mano" id="mano" aria-hidden="true"><svg viewBox="0 0 24 24"><circle class="onda" cx="11.5" cy="4.2" r="3"/><g class="dedo"><path fill="#fff" stroke="#1A1919" stroke-width=".9" stroke-linejoin="round" d="M10 18.24V7.5c0-.83.67-1.5 1.5-1.5S13 6.67 13 7.5v6h1.26c.19 0 .37.04.54.11l4.54 2.26c.53.22.91.76.91 1.38 0 .06-.01.13-.02.2l-.75 5.27c-.11.73-.69 1.28-1.44 1.28h-6.79c-.41 0-.79-.17-1.06-.44l-4.94-4.94.79-.8c.2-.2.48-.33.79-.33.09 0 .16.02.24.03z"/></g></svg></span>
+  </div>
+</section>
+
+<div id="fondo-fijo" aria-hidden="true"><video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback></video></div>
+<main id="invitacion" aria-hidden="true">
+  <div id="inv"></div>
+  <section id="rsvp-seccion" aria-labelledby="rsvp-titulo">
+    <div class="rsvp-cab">
+      <h2 class="rsvp-anim" id="rsvp-titulo">¿Vas a la mejor fiesta del año?</h2>
+      <p class="rsvp-anim" id="rsvp-sub">Busca tu nombre, confirma y <b>elige tu mesa</b> en el plano. Los sitios se separan por orden de llegada.</p>
+    </div>
+    <div id="rsvp"></div>
+  </section>
+  <div data-credito></div>
+</main>
+
+<button id="musica" type="button" aria-label="Pausar la música" hidden>
+  <span class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+</button>
+
+<script src="../v1/assets/responsive.js"></script>
+<script src="../v1/assets/animacion.js"></script>
+<script>
+(function () {
+  'use strict';
+  history.scrollRestoration = 'manual';
+
+  /* =================================== CONFIGURACIÓN =================================== */
+  var CONFIG = {
+    invitacion: 'invitacion.html',                  // export de Canva (ancho 485 px)
+    anchoCanva: 485, anchoMaximo: 560,
+    canva: { selectorPagina: 'div.ZRRuDw', selectorTexto: '.U7wOwg' },   // clases de ESTE export (cambian si se re-exporta)
+    musica: 'assets/musica.mp3',                    // si no existe, el botón de música no aparece (nada se rompe)
+    fondo: { video: 'assets/fondo.mp4', poster: 'assets/fondo_poster.jpg' },
+    /* La bola girando de la cabecera: video con alfa ya aplicado sobre negro (se funde con «screen», funciona en iPhone) */
+    bola: { id: 'LBTbH4hG83BLlWPj', video: 'assets/bola.mp4' },
+    /* El reproductor «Dale Play» de Canva no funcionaba: se retira (la música la controla el botón flotante) */
+    quitar: ['LBZj14qSCmNBNs6P', 'LBSB8zWl6vmS2gr5', 'LBpvYmRsbr1KdqXP'],
+    /* Cuenta regresiva propia (reemplaza el iframe de tickcounter) */
+    contador: { id: 'LBzgNTZSBPBnZXsH', fecha: '2026-12-05T20:00:00-05:00', etiquetas: ['DÍAS', 'HORAS', 'MIN', 'SEG'] },
+    enlaces: [{ id: 'LB23cC96Bvjpn3sr', url: 'https://maps.app.goo.gl/CLM3Yfb5TNjM2DBy8' }],   // fondo del botón «Ver ubicación» (el texto ya trae el enlace)
+    salida: { ms: 1500, revelarEn: .55 },          // el ticket se rasga (1,5 s) y la invitación aparece desde el 55 %
+    /* Animaciones (animacion.js): de arriba hacia abajo, cada bloque como se «arma» naturalmente:
+       cabecera (bola → PROM → RECOLETA), tarjeta de fecha (recuadro → día/mes desde la izquierda, 05 crece, hora desde la derecha),
+       contador, tarjeta del lugar (sube → pin → nombre letra a letra → dirección → botón → dress code), menú, reglamento y cierre. */
+    anim: { duracion: 9.5, umbral: .45,
+      textos: [
+        { id: 'LBxvG53kgZsNKFWb', tipo: 'letras', velocidad: 140 },    // PROM
+        { id: 'LBpfmZzXd900WH7Z', tipo: 'letras', velocidad: 90 },     // RECOLETA
+        { id: 'LBtqTmLHZnpT8l5V', tipo: 'letras', velocidad: 70 },     // Fundo Antonieta
+        { id: 'LBG5rycrMJBhJGhg', tipo: 'palabras', velocidad: 110 },  // dirección
+        { id: 'LB8BCF5M832hKyKM', tipo: 'letras', velocidad: 80 },     // DRESS CODE
+        { id: 'LB1m4jk06WN7W89j', tipo: 'letras', velocidad: 60 },     // TODO LO QUE TE ESPERA
+        { id: 'LBZjwTsk2Dk0WGmp', tipo: 'palabras', velocidad: 120 },  // Una noche llena de diversión…
+        { id: 'LBvDH6P3rGW597WZ', tipo: 'letras', velocidad: 90 },     // REGLAMENTO
+        { id: 'LB79YdzNLYwZ2Kvv', tipo: 'letras', velocidad: 70 }      // PREPÁRATE PARA DISFRUTAR
+      ],
+      fundido: ['LBTbH4hG83BLlWPj',                                     // bola
+                'LBljsZgtzyzdhqr3', 'LBzgNTZSBPBnZXsH',                 // recuadro y cuenta regresiva
+                'LBk2g8VS4Q7sx3L7',                                      // carta del menú (texto largo: aparece completo)
+                'LB850KsLWsZsykH3'],                                     // texto del reglamento
+      zoom: ['LBTLzMn4PbbRLJMx', 'LBXxwykBKHbXm938',                    // tarjeta de fecha y «05»
+             'LBN6dlW9d1N4TKS4', 'LB23cC96Bvjpn3sr', 'LBZMwRZ6HTmQFywd', // pin y botón «Ver ubicación»
+             'LB3wwNV0PxZqFmyB', 'LBSLByg6XmdtCW1S'],                   // dress code (figuras) y trago
+      izquierdaADerecha: ['LBJzCyzqBW7Ykh5L', 'LBVnzF2Bgp1NKN8C',       // SÁBADO · DICIEMBRE
+                          'LBvh6QHxMj02NGcs', 'LBnkp1K4vCpJhPw6'],      // chicas · cinta del reglamento
+      derechaAIzquierda: ['LBlzYsNdd0kpNthW', 'LBdjZ7g9sqKxLKB4'],      // 8:00 P.M. · chicos
+      abajoArriba: ['LB2BrFMz0dzJnCch', 'LBjYz6FfpXbjPjST'] }           // tarjeta del lugar · tarjeta del menú
+  };
+  var MIN_MS = 700, LIMITE_MS = 12000, DATOS_MAX_MS = 2500, MUSICA_MAX_MS = 2500;
+  /* ===================================================================================== */
+
+  var $ = function (id) { return document.getElementById(id); };
+  var P = window.PYD || {}, API = window.BODA, raiz = null, ajuste = null;
+
+  /* ---------------------------------------------------------------- progreso real */
+  var PESO = { imagenes: 50, fuentes: 25, datos: 15, musica: 10 }, T = {};
+  Object.keys(PESO).forEach(function (k) { T[k] = 0; });
+  function avance(k, p) { T[k] = Math.max(T[k], Math.min(1, p)); }
+  function total() { var s = 0; for (var k in PESO) s += PESO[k] * T[k]; return s / 100; }
+
+  /* 1) imágenes de la portada (póster del fondo, las 2 mitades del ticket y el logo) */
+  var IMGS = [CONFIG.fondo.poster, 'assets/ticket_arriba.png', 'assets/ticket_abajo.png', 'assets/c7ed7fec2bd3f103e7c0993c3704a3fd.png'];
+  var tImagenes = (function () { var n = 0; return Promise.all(IMGS.map(function (u) {
+    return new Promise(function (ok) { var im = new Image(), fin = function () { avance('imagenes', ++n / IMGS.length); (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(ok); };
+      im.onload = fin; im.onerror = function () { console.warn('[portada] no cargó', u); avance('imagenes', ++n / IMGS.length); ok(); }; im.src = u; });
+  })); })();
+  /* 2) tipografías de la portada */
+  var FUENTES = ['400 20px "YAEQ9V2-LIk_0"', '400 20px "YADZ-TJEa2U_1"', '700 20px "YAFdJii6DvE_0"'];
+  var tFuentes = (function () { var n = 0; if (!document.fonts || !document.fonts.load) { avance('fuentes', 1); return Promise.resolve(); }
+    return Promise.all(FUENTES.map(function (f) { return document.fonts.load(f, 'PROMRECOLTA05DICIEMBRÉ').catch(function () {}).then(function () { avance('fuentes', ++n / FUENTES.length); }); })); })();
+  /* 3) datos del invitado (Supabase: una sola lectura, compartida con el RSVP). Con tope: si la red tarda, la portada sale igual. */
+  var CODIGO = new URLSearchParams(location.search).get('to') || '', invitado = null;
+  var pDatos = (CODIGO && API ? API.invitado(CODIGO).then(function (r) { if (r && r.encontrado) invitado = r.invitado; pintarNombre(); }) : API ? API.proyecto() : Promise.resolve()).catch(function () {});
+  var tDatos = Promise.race([pDatos, new Promise(function (r) { setTimeout(r, DATOS_MAX_MS); })]).then(function () { avance('datos', 1); });
+  /* 4) música: si existe assets/musica.mp3 se deja lista (suena al rasgar el ticket); si no, se sigue sin botón */
+  var musica = null;
+  var tMusica = new Promise(function (ok) {
+    var a = new Audio(); a.preload = 'auto'; a.loop = true; a.volume = 0;
+    var fin = function (sirve) { clearTimeout(t); a.oncanplaythrough = a.oncanplay = a.onerror = null; if (sirve) musica = a; avance('musica', 1); ok(); };
+    var t = setTimeout(function () { fin(a.readyState >= 2 || !a.error); }, MUSICA_MAX_MS);
+    a.oncanplay = function () { fin(true); }; a.onerror = function () { fin(false); }; a.src = CONFIG.musica;
+  });
+
+  function pintarNombre() {
+    if (!invitado) return;
+    var n = String(invitado.nombre || ''), corto = n.indexOf(',') > 0 ? n.split(',')[1].trim().split(/\s+/)[0] + ' ' + n.split(',')[0].trim().split(/\s+/)[0] : n.split(/\s+/).slice(0, 2).join(' ');
+    $('t-nombre').textContent = corto.toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); });
+  }
+
+  /* fondo en video (no bloquea: mientras tanto se ve el póster) */
+  var fv = $('fondo-video');
+  fv.addEventListener('playing', function () { fv.classList.add('ok'); }, { once: true });
+  fv.src = CONFIG.fondo.video; fv.play && fv.play().catch(function () {});
+
+  /* ---------------------------------------------------------------- anillo de carga → portada lista */
+  Promise.race([Promise.all([tImagenes, tFuentes, tDatos, tMusica]), new Promise(function (r) { setTimeout(r, LIMITE_MS); })])
+    .then(function () { Object.keys(T).forEach(function (k) { avance(k, 1); }); });
+  var anillo = $('anillo'), C = 2 * Math.PI * 46, mostrado = 0, t0 = Date.now();
+  anillo.style.strokeDasharray = C.toFixed(2); anillo.style.strokeDashoffset = C.toFixed(2);
+  (function tick() {
+    var obj = total(); mostrado = Math.min(obj, mostrado + Math.max(.006, (obj - mostrado) * .1));
+    anillo.style.strokeDashoffset = (C * (1 - mostrado)).toFixed(2); $('pct').textContent = Math.round(mostrado * 100) + '%';
+    if (mostrado >= .999 && Date.now() - t0 >= MIN_MS) {
+      $('cargador').classList.add('fuera');
+      setTimeout(function () { $('portada').classList.add('lista'); setTimeout(llamarAtencion, 1400); }, 250);
+      setTimeout(iniciarInvitacion, 500);                                         // la invitación baja en segundo plano
+      setTimeout(function () { var c = $('cargador'); c && c.remove(); }, 900);
+      return;
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  /* la mano salta de un botón al otro (sincronizada con los destellos): que quede claro que son DOS botones */
+  var manoT = 0;
+  function llamarAtencion() {
+    var mano = $('mano'), tk = $('ticket'), bs = [$('b-inv'), $('b-rsvp')], k = 0;
+    var ir = function () {
+      if (saliendo) return;
+      var b = bs[k % 2], r = b.getBoundingClientRect(), rt = tk.getBoundingClientRect();
+      mano.style.top = (r.top - rt.top + r.height * .42) + 'px'; mano.classList.add('ver'); k++;
+    };
+    ir(); manoT = setInterval(ir, 1600);
+    window.addEventListener('resize', function () { k--; ir(); });
+  }
+
+  /* ---------------------------------------------------------------- INVITACIÓN: Canva en un Shadow DOM */
+  function adaptarCss(css) {
+    return css.replace(/:root/g, ':host').replace(/(^|[}{,;])\s*html(?=[\s,{.:\[])/g, '$1:host').replace(/(^|[}{,;])\s*body(?=[\s,{.:\[])/g, '$1.__body')
+              .replace(/\(prefers-reduced-motion:\s*reduce\)/g, '(min-width:99999px)');            // nunca «reducir movimiento»
+  }
+  var reglasFuente = new Set(), familias = new Set();
+  function unirFuentes(reglas) {                     // un @font-face por archivo (Canva repite el mismo archivo para cada peso)
+    var g = {}, orden = [];
+    reglas.forEach(function (r) {
+      var fam = (/font-family:\s*([^;]+);/.exec(r) || [])[1], est = (/font-style:\s*([^;]+);/.exec(r) || [])[1] || 'normal', pes = parseInt((/font-weight:\s*(\d+)/.exec(r) || [])[1], 10), src = (/src:\s*([^;]+);/.exec(r) || [])[1];
+      if (!fam || !src || !pes) { orden.push({ crudo: r }); return; }
+      var k = fam + '|' + est + '|' + src; if (!g[k]) { g[k] = { fam: fam, est: est, src: src, p: [], r: r }; orden.push(g[k]); } if (g[k].p.indexOf(pes) < 0) g[k].p.push(pes);
+    });
+    return orden.map(function (x) { if (x.crudo) return x.crudo; var p = x.p.sort(function (a, b) { return a - b; });
+      return x.r.replace(/font-weight:\s*\d+\s*;/, 'font-weight: ' + p[0] + (p.length > 1 ? ' ' + p[p.length - 1] : '') + ';'); });
+  }
+  var CSS_EXTRA = [
+    ':host{display:block;background:transparent}section,._8jGYJw,.GDnEHQ,.fbzKiw{background:transparent!important}' +
+    'video::-webkit-media-controls,video::-webkit-media-controls-start-playback-button,video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none}' +
+    '*{-webkit-tap-highlight-color:transparent}img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}',
+    '#' + CONFIG.bola.id + ' video{mix-blend-mode:screen;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse 44% 50% at 50% 50%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 44% 50% at 50% 50%,#000 72%,transparent 100%)}#' + CONFIG.bola.id + ' ._8BlrHw,#' + CONFIG.bola.id + ' ._8BlrHw *{visibility:visible!important}',   // Canva ocultaba el video (lo pintaba en un canvas)
+    '.pyd-timer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"YAFdJii6DvE_0","Arial Black",sans-serif;color:#1A1919;white-space:nowrap}',
+    '.pyd-timer .pt-g{display:flex;flex-direction:column;align-items:center;width:118px}',
+    '.pyd-timer .pt-n{font-size:84px;line-height:.95;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}',
+    '.pyd-timer .pt-l{font-size:21px;font-weight:700;letter-spacing:.04em;margin-top:6px}',
+    '.pyd-timer .pt-c{font-size:70px;font-weight:700;line-height:1;margin:-26px 4px 0;opacity:.75}'
+  ].join('\n') + CONFIG.enlaces.map(function (e) { return '\n#' + e.id + '{cursor:pointer}'; }).join('');
+
+  function prepararCanva(html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script').forEach(function (s) { s.remove(); });
+    doc.querySelectorAll('img[crossorigin]').forEach(function (i) { i.removeAttribute('crossorigin'); });
+    CONFIG.quitar.forEach(function (id) { var e = doc.getElementById(id); if (e) e.remove(); });
+    doc.querySelectorAll('[aria-label="Controles de vídeo"], [aria-label="Video controls"]').forEach(function (e) { e.remove(); });   // controles de Canva
+    /* bola girando: el video original (alfa empaquetado arriba) no se reconocía fuera de Canva → versión propia */
+    var b = doc.getElementById(CONFIG.bola.id);
+    if (b) { b.querySelectorAll('canvas').forEach(function (c) { c.parentNode.remove(); });
+      var v = b.querySelector('video'); if (v) { v.setAttribute('src', CONFIG.bola.video); ['autoplay', 'muted', 'loop', 'playsinline'].forEach(function (a) { v.setAttribute(a, ''); }); v.removeAttribute('crossorigin'); v.setAttribute('preload', 'auto'); } }
+    /* fondo de la sección: se retira (lo reemplaza #fondo-fijo, a pantalla completa) */
+    doc.querySelectorAll('video').forEach(function (v) {
+      if (/fondo\.mp4|7eed7bc285c7b105fba52852a2605abb/.test(v.getAttribute('src') || '')) { var c = v.closest('.fbzKiw') || v.parentNode; c.parentNode.removeChild(c); return; }
+      ['autoplay', 'muted', 'loop', 'playsinline'].forEach(function (a) { v.setAttribute(a, ''); }); v.removeAttribute('crossorigin');
+    });
+    doc.querySelectorAll('a[href^="http"]').forEach(function (a) { a.target = '_blank'; a.rel = 'noopener'; });
+    var css = Array.prototype.map.call(doc.querySelectorAll('style'), function (s) { return s.textContent; }).join('\n');
+    (css.match(/@font-face\s*\{[^}]*\}/g) || []).forEach(function (r) { reglasFuente.add(r); });
+    css = css.replace(/@font-face\s*\{[^}]*\}/g, '');
+    (css + doc.body.innerHTML).replace(/font-family:\s*([A-Za-z0-9_-]+)/g, function (m, f) { familias.add(f); return m; });
+    doc.querySelectorAll('style').forEach(function (s) { s.remove(); });
+    raiz = $('inv').attachShadow({ mode: 'open' });
+    var st = document.createElement('style'); st.textContent = adaptarCss(css) + '\n' + CSS_EXTRA; raiz.appendChild(st);
+    var secs = doc.body.querySelectorAll('img');
+    Array.prototype.forEach.call(secs, function (i) { i.decoding = 'async'; });
+    while (doc.body.firstChild) raiz.appendChild(document.adoptNode(doc.body.firstChild));
+    activarVideos(raiz);
+    $('fuentes-canva').textContent = unirFuentes(Array.from(reglasFuente)).join('\n');
+  }
+
+  /* v1.3.5 · La bola quedaba quieta: un <video> creado con DOMParser no queda silenciado para el navegador (el atributo «muted»
+     solo cuenta al crearse) y sin silencio se bloquea la reproducción automática (aparece ▶). Se fuerzan las propiedades, se quitan
+     los controles y se vuelve a llamar play() dentro del toque del botón. */
+  function activarVideos(r) {
+    (r || document).querySelectorAll('video').forEach(function (v) {
+      v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true; v.autoplay = true; v.controls = false;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.removeAttribute('controls');
+      v.disablePictureInPicture = true;
+      if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+  }
+  /* cuenta regresiva propia en el recuadro de 600 × 150 que escala Canva */
+  function ponerContador() {
+    var K = CONFIG.contador, host = raiz.getElementById(K.id); if (!host) return;
+    var caja = host.querySelector('div[style*="600px"]') || host; caja.innerHTML = '';
+    var r = document.createElement('div'); r.className = 'pyd-timer'; r.setAttribute('role', 'timer');
+    var g = [];
+    K.etiquetas.forEach(function (et, i) {
+      if (i) { var c = document.createElement('span'); c.className = 'pt-c'; c.textContent = ':'; c.setAttribute('aria-hidden', 'true'); r.appendChild(c); }
+      var d = document.createElement('div'); d.className = 'pt-g'; d.innerHTML = '<span class="pt-n">00</span><span class="pt-l">' + et + '</span>'; r.appendChild(d); g.push(d.firstChild);
+    });
+    caja.appendChild(r);
+    var fin = new Date(K.fecha).getTime();
+    (function tic() {
+      var s = Math.max(0, Math.floor((fin - Date.now()) / 1000)), v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+      v.forEach(function (x, i) { var t = (x < 10 ? '0' : '') + x; if (g[i].textContent !== t) g[i].textContent = t; });
+      r.setAttribute('aria-label', v[0] + ' días, ' + v[1] + ' horas, ' + v[2] + ' minutos');
+      setTimeout(tic, 1000 - (Date.now() % 1000) + 10);
+    })();
+  }
+  function soloExistentes(o) {
+    var r = {}; Object.keys(o).forEach(function (k) { r[k] = Array.isArray(o[k]) ? o[k].filter(function (x) { return !!raiz.getElementById(typeof x === 'string' ? x : x.id); }) : o[k]; });
+    return r;
+  }
+  var abiertaInv = false, cola = [];
+  var puerta = function (fn) { abiertaInv ? fn() : cola.push(fn); };
+  window.addEventListener('invitacion:visible', function () { abiertaInv = true; cola.splice(0).forEach(function (f) { f(); }); }, { once: true });
+  var enReposo = function (fn) { return new Promise(function (ok, ko) { var f = function () { try { ok(fn()); } catch (e) { ko(e); } }; window.requestIdleCallback ? requestIdleCallback(f, { timeout: 700 }) : setTimeout(f, 30); }); };
+  function cargarScripts(l) { return Promise.all(l.map(function (src) { return new Promise(function (ok) { var s = document.createElement('script'); s.async = false; s.src = src; s.onload = s.onerror = ok; document.head.appendChild(s); }); })); }
+  function esperarImg(img) { return new Promise(function (ok) { if (img.complete) return ok(); img.addEventListener('load', ok, { once: true }); img.addEventListener('error', ok, { once: true }); }); }
+
+  var tareaInv = null, invListo = false;
+  function iniciarInvitacion() {
+    if (tareaInv) return tareaInv;
+    tareaInv = fetch(CONFIG.invitacion).then(function (r) { if (!r.ok) throw new Error(CONFIG.invitacion + ' → HTTP ' + r.status); return r.text(); })
+      .then(function (html) { return enReposo(function () { prepararCanva(html); ponerContador(); }); })
+      .then(function () {
+        var arriba = Array.prototype.slice.call(raiz.querySelectorAll('img')).slice(0, 6);
+        var caras = Array.from(document.fonts || []).filter(function (f) { return f.style === 'normal' && familias.has(f.family.replace(/["']/g, '')); });
+        return Promise.race([Promise.all([Promise.all(arriba.map(esperarImg)), Promise.all(caras.map(function (f) { return f.load().catch(function () {}); }))]), new Promise(function (r) { setTimeout(r, 6000); })]);
+      })
+      .then(function () {
+        ajuste = Responsive.montar(raiz, { anchoOriginal: CONFIG.anchoCanva, anchoMaximo: CONFIG.anchoMaximo, modo: 'ancho', selectorPaginaCanva: CONFIG.canva.selectorPagina });
+        Animacion.montar(raiz, Object.assign({ cuandoVisible: puerta, selectorTexto: CONFIG.canva.selectorTexto }, soloExistentes(CONFIG.anim)));
+        raiz.addEventListener('click', function (e) {
+          var d = CONFIG.enlaces.find(function (x) { return e.target.closest && e.target.closest('#' + x.id); });
+          if (d && !(e.target.closest && e.target.closest('a'))) { e.preventDefault(); window.open(d.url, '_blank', 'noopener'); }
+        });
+        medir(); invListo = true;
+        cargarScripts([P.ruta('qr'), P.ruta('rsvp')]);                       // el RSVP baja al final: no compite con la portada
+      })
+      .catch(function (e) { console.error('[invitación]', e); tareaInv = null; throw e; });
+    return tareaInv;
+  }
+  function medir() {
+    var w = Math.min($('inv').clientWidth || document.documentElement.clientWidth, CONFIG.anchoMaximo);
+    document.documentElement.style.setProperty('--ancho-canva', w + 'px');
+    document.documentElement.style.setProperty('--esc', (w / CONFIG.anchoCanva).toFixed(4));
+  }
+  window.addEventListener('resize', medir);
+
+  /* ---------------------------------------------------------------- SECUENCIA: botón → el ticket se rasga → invitación o RSVP */
+  var saliendo = false;
+  function suave(p) { return -(Math.cos(Math.PI * p) - 1) / 2; }
+  function abrir(destino) {
+    if (saliendo) return; saliendo = true; clearInterval(manoT);
+    /* la música arranca DENTRO del toque (los navegadores solo dejan sonar audio tras un gesto) y sube de volumen poco a poco */
+    if (musica) { musica.volume = 0; musica.play().then(function () { subirVolumen(.85, 2600); }).catch(function () {}); }
+    var ff = document.querySelector('#fondo-fijo video'); if (!ff.getAttribute('src')) { ff.preload = 'auto'; ff.src = CONFIG.fondo.video; }
+    activarVideos(document.getElementById('fondo-fijo')); if (raiz) activarVideos(raiz);                 // dentro del gesto: ningún navegador lo bloquea
+    $('ticket').classList.add('rasga'); $('portada').classList.add('saliendo');
+    var listo = invListo ? Promise.resolve() : iniciarInvitacion();
+    var t0 = performance.now(), revelado = false, inv = $('invitacion');
+    listo.catch(function () {}).then(function () {
+      inv.classList.add('visible'); inv.removeAttribute('aria-hidden'); medir(); ajuste && ajuste.reajustar();
+      document.documentElement.classList.remove('bloqueado'); activarVideos(raiz);
+      if (destino === 'rsvp') requestAnimationFrame(function () { $('rsvp-seccion').scrollIntoView({ block: 'start' }); });
+      else window.scrollTo(0, 0);
+      (function f(now) {
+        var p = Math.min(1, (now - t0) / CONFIG.salida.ms);
+        if (!revelado && p >= CONFIG.salida.revelarEn) { revelado = true; revelar(); }
+        $('portada').style.opacity = String(1 - suave(Math.max(0, (p - CONFIG.salida.revelarEn) / (1 - CONFIG.salida.revelarEn))));
+        if (p < 1) requestAnimationFrame(f); else { $('portada').remove(); }
+      })(performance.now());
+    });
+  }
+  function revelar() {
+    window.__invitacionVisible = true;
+    window.dispatchEvent(new Event('invitacion:visible'));
+    var io = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } }); }, { threshold: .3 });
+    document.querySelectorAll('.rsvp-anim').forEach(function (e) { io.observe(e); });
+    if (musica) { var b = $('musica'); b.hidden = false; requestAnimationFrame(function () { b.classList.add('ver'); }); pintarMusica(); }
+    /* crédito discreto a la IZQUIERDA (la derecha es del botón de música): solo al final; se esconde al volver a subir */
+    if (P.credito) { window.PYD_SIN_CREDITO = false; P.credito({ modo: 'discreto', lado: 'izquierda', oscuro: true, lang: 'es' }); }
+  }
+  $('b-inv').addEventListener('click', function () { abrir('invitacion'); });
+  $('b-rsvp').addEventListener('click', function () { abrir('rsvp'); });
+
+  /* ---------------------------------------------------------------- música */
+  var volT = 0;
+  function subirVolumen(obj, ms) { clearInterval(volT); var ini = musica.volume, t0 = Date.now(); volT = setInterval(function () { var p = Math.min(1, (Date.now() - t0) / ms); musica.volume = ini + (obj - ini) * p; if (p >= 1) clearInterval(volT); }, 60); }
+  function pintarMusica() { var s = musica && !musica.paused, b = $('musica'); b.classList.toggle('suena', s); b.setAttribute('aria-label', s ? 'Pausar la música' : 'Poner la música'); }
+  $('musica').addEventListener('click', function () { if (!musica) return; if (musica.paused) { musica.play().catch(function () {}); subirVolumen(.85, 600); } else musica.pause(); setTimeout(pintarMusica, 50); });
+  document.addEventListener('visibilitychange', function () { if (!musica) return; if (document.hidden && !musica.paused) { musica.dataset.vuelve = '1'; musica.pause(); } else if (!document.hidden && musica.dataset.vuelve) { delete musica.dataset.vuelve; musica.play().catch(function () {}); } pintarMusica(); });
+
+  /* el RSVP avisa cuando conoce el evento: la fecha de cierre real en el subtítulo */
+  /* v1.3.6 · Título y texto sobre el RSVP: se editan en el Panel › Configuración › Formulario › «Textos del formulario»
+     (cabTitulo, cabTexto, cabCierre). La línea del cierre va aparte, debajo, con la fecha real del evento. */
+  var CAB = { titulo: '¿Vas a la mejor fiesta del año?', texto: 'Busca tu nombre, confirma y <b>elige tu mesa</b> en el plano. Los sitios se separan por orden de llegada.', cierre: 'Cierra el {fecha}' };
+  var escH = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  window.addEventListener('rsvp:proyecto', function (e) {
+    var p = e.detail || {}, tx = (p.formulario || {}).textos || {}, f = p.fechaLimite ? new Date(p.fechaLimite) : null;
+    var val = function (k) { var v = tx[k]; return v && typeof v === 'object' ? v.es : v; };
+    if (val('cabTitulo')) $('rsvp-titulo').textContent = val('cabTitulo');
+    var texto = val('cabTexto') ? escH(val('cabTexto')).replace(/\*([^*]+)\*/g, '<b>$1</b>') : CAB.texto;      // *texto* = negrita
+    var cierre = '';
+    if (f && !isNaN(f)) cierre = escH(val('cabCierre') || CAB.cierre).replace('{fecha}', '<b>' + escH(f.toLocaleString('es-PE', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })) + '</b>');
+    $('rsvp-sub').innerHTML = texto + (cierre ? '<span class="cierre">' + cierre + '</span>' : '');
+  });
+})();
+</script>
+</body>
+</html>

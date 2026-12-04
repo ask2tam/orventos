@@ -1,0 +1,211 @@
+{
+ "v": 1,
+ "mesas": [
+  {
+   "id": "m1",
+   "nombre": "1",
+   "forma": "redonda",
+   "asientos": 10,
+   "x": 1272,
+   "y": 1791
+  },
+  {
+   "id": "m2",
+   "nombre": "2",
+   "forma": "redonda",
+   "asientos": 10,
+   "x": 965,
+   "y": 1881
+  },
+  {
+   "id": "m3",
+   "nombre": "3",
+   "forma": "redonda",
+   "asientos": 10,
+   "x": 623,
+   "y": 1881
+  },
+  {
+   "id": "m4",
+   "nombre": "4",
+   "forma": "redonda",
+   "asientos": 10,
+   "x": 353,
+   "y": 1791
+  },
+  {
+   "id": "m5",
+   "nombre": "5",
+   "forma": "redonda",
+   "asientos": 10,
+   "x": 1095,
+   "y": 1623
+  },
+  {
+   "id": "m6",
+   "nombre": "6",
+   "forma": "redonda",
+   "asientos": 10,
+   "x": 820,
+   "y": 1623
+  },
+  {
+   "id": "m7",
+   "nombre": "7",
+   "forma": "redonda",
+   "asientos": 10,
+   "x": 562,
+   "y": 1623
+  },
+  {
+   "id": "m8",
+   "nombre": "8",
+   "forma": "redonda",
+   "asientos": 10,
+   "x": 443,
+   "y": 483
+  },
+  {
+   "id": "m9",
+   "nombre": "9",
+   "forma": "redonda",
+   "asientos": 10,
+   "x": 770,
+   "y": 469
+  },
+  {
+   "id": "m10",
+   "nombre": "10",
+   "forma": "redonda",
+   "asientos": 10,
+   "x": 599,
+   "y": 654
+  },
+  {
+   "id": "m11",
+   "nombre": "11",
+   "forma": "redonda",
+   "asientos": 10,
+   "x": 936,
+   "y": 654
+  },
+  {
+   "id": "m12",
+   "nombre": "12",
+   "forma": "redonda",
+   "asientos": 10,
+   "x": 1255,
+   "y": 654
+  },
+  {
+   "id": "m13",
+   "nombre": "13",
+   "forma": "redonda",
+   "asientos": 10,
+   "x": 1104,
+   "y": 478
+  }
+ ],
+ "orden": {},
+ "zonas": [
+  {
+   "id": "z-pista",
+   "nombre": "Pista de baile",
+   "forma": "rect",
+   "x": 889,
+   "y": 1095,
+   "w": 568,
+   "h": 539,
+   "color": "#7c3aed"
+  },
+  {
+   "id": "z-dj",
+   "nombre": "DJ",
+   "forma": "rect",
+   "x": 843,
+   "y": 275,
+   "w": 261,
+   "h": 133,
+   "color": "#be185d"
+  },
+  {
+   "id": "z-barra",
+   "nombre": "Barra",
+   "forma": "rect",
+   "x": 225,
+   "y": 1104,
+   "w": 87,
+   "h": 435,
+   "color": "#b45309"
+  },
+  {
+   "id": "z-dulces",
+   "nombre": "Mesa de dulces",
+   "forma": "rect",
+   "x": 1481,
+   "y": 1017,
+   "w": 87,
+   "h": 319,
+   "color": "#db2777"
+  },
+  {
+   "id": "z-bbq",
+   "nombre": "BBQ",
+   "forma": "rect",
+   "x": 1487,
+   "y": 1423,
+   "w": 75,
+   "h": 203,
+   "color": "#ea580c"
+  },
+  {
+   "id": "z-entrada",
+   "nombre": "Entrada",
+   "forma": "rect",
+   "x": 863,
+   "y": 2278,
+   "w": 203,
+   "h": 174,
+   "color": "#2563eb"
+  },
+  {
+   "id": "z-fotos",
+   "nombre": "Cabina de fotos",
+   "forma": "rect",
+   "x": 1243,
+   "y": 2134,
+   "w": 186,
+   "h": 128,
+   "color": "#0891b2"
+  },
+  {
+   "id": "z-lounge",
+   "nombre": "Salitas lounge",
+   "forma": "poligono",
+   "x": 422,
+   "y": 1087,
+   "w": 232,
+   "h": 609,
+   "pts": [
+    [
+     -116,
+     -290
+    ],
+    [
+     116,
+     -174
+    ],
+    [
+     116,
+     174
+    ],
+    [
+     -116,
+     290
+    ]
+   ],
+   "color": "#0f766e",
+   "comodin": true
+  }
+ ]
+}

@@ -1,0 +1,319 @@
+{
+ "slug": "recoletaprom2026",
+ "nombre": "PROM Recoleta 2026",
+ "activo": true,
+ "fecha_limite": "2026-12-05T19:00:00-05:00",
+ "permitir_nuevos": false,
+ "pases_max": 2,
+ "idioma": "es",
+ "credito": "discreto",
+ "pais_tel": "PE",
+ "reporte_destinatarios": "M.meieralvarez@gmail.com, javierberrospi20@gmail.com, aris.rodriguez.faves@gmail.com, miguel.tam.wong@gmail.com",
+ "mensaje_whatsapp": "¡Hola {nombre}! 🎉\n\nLlegó tu *pase de ingreso* para la *PROM Recoleta 2026*: sábado 5 de diciembre, 8:00 p. m., en Fundo Antonieta (Pachacamac).\n\nEntra a tu link, confirma que vas y *elige tu mesa* en el plano (los sitios se separan por orden de llegada, ¡coordina con tus amigos!). Tienes hasta el {fecha_limite}:\n{link}\n\n¡Prepárate para disfrutar! ✨\nComité de la Promo",
+ "formulario": {
+  "preguntar_pases": true,
+  "permitir_mensaje": true,
+  "pedir_acompanantes": true,
+  "mostrar_saludo": true,
+  "mostrar_nombre_codigo": true,
+  "sugerir_nombres": true,
+  "mostrar_fechas": true,
+  "permitir_giro": true,
+  "mostrar_voltear": true,
+  "elegir_mesa": true,
+  "logo": {
+   "mostrar": false,
+   "ancho": 140
+  },
+  "escala_fuente": 100,
+  "textos": {
+   "asisLbl": "*¿Vas a la mejor fiesta del año?",
+   "si": "¡Sí, ahí estaré! 🎉",
+   "no": "No podré ir 😢",
+   "msgLbl": "Déjale un mensaje a la Promo",
+   "msgAria": "Mensaje para la Promo",
+   "respNovios": "Respuesta de la Promo",
+   "bodaDe": "{t}",
+   "ariaSi": "Tu pase para la {t}",
+   "cabTitulo": "¿Vas a la mejor fiesta del año?",
+   "cabTexto": "Busca tu nombre, confirma y *elige tu mesa* en el plano. Los sitios se separan por orden de llegada.",
+   "cabCierre": "Cierra el {fecha}"
+  },
+  "preguntas": [
+   {
+    "id": "bus",
+    "etiqueta": "🚌 ¿Usarás el bus desde Lima?",
+    "tipo": "opcion",
+    "opciones": [
+     "Sí, ida y vuelta",
+     "Solo ida",
+     "Solo vuelta",
+     "No, llego por mi cuenta"
+    ],
+    "obligatoria": true,
+    "solo_si_asiste": true
+   },
+   {
+    "id": "canciones",
+    "etiqueta": "🎧 Canciones para el DJ",
+    "tipo": "parrafo",
+    "opciones": [],
+    "obligatoria": false,
+    "solo_si_asiste": true
+   },
+   {
+    "id": "alergias",
+    "etiqueta": "¿Alergias o restricciones alimentarias?",
+    "tipo": "texto",
+    "opciones": [],
+    "obligatoria": false,
+    "solo_si_asiste": true
+   }
+  ]
+ },
+ "tarjeta": {
+  "titulo": "PROM Recoleta 2026",
+  "fecha": "Sábado 5 de diciembre · 8:00 p. m.",
+  "lugar": "Fundo Antonieta · Pachacamac",
+  "logo_qr": "PROM",
+  "colores": {
+   "papel": "#F0FFFD",
+   "tinta": "#1A1919",
+   "acento": "#0BA5A0",
+   "suave": "#55615F",
+   "campo": "#E3F6F4"
+  },
+  "textos": {
+   "etiqueta_pendiente": "Pase de ingreso",
+   "etiqueta_si": "¡Nos vemos en la Prom!",
+   "etiqueta_no": "Te vamos a extrañar",
+   "mensaje_pendiente": "Confirma y elige tu mesa antes del {fecha_limite}",
+   "mensaje_si": "Tu lugar está separado. ¡Prepárate para disfrutar! 🎉",
+   "mensaje_no": "Gracias por avisarnos. ¡Te extrañaremos en la pista!"
+  },
+  "evento": {
+   "titulo": "PROM Recoleta 2026",
+   "inicio": "2026-12-06T01:00:00.000Z",
+   "fin": "2026-12-06T07:00:00.000Z",
+   "lugar": "Fundo Antonieta, Av. Manuel Valle s/n, Pachacamac",
+   "detalle": "Dress code: chicas vestido largo · chicos terno. Bus desde Lima para quienes lo marcaron."
+  },
+  "historia": {
+   "musica": "auto"
+  },
+  "mesas": {
+   "v": 1,
+   "mesas": [
+    {
+     "id": "m1",
+     "nombre": "1",
+     "forma": "redonda",
+     "asientos": 10,
+     "x": 1272,
+     "y": 1791
+    },
+    {
+     "id": "m2",
+     "nombre": "2",
+     "forma": "redonda",
+     "asientos": 10,
+     "x": 965,
+     "y": 1881
+    },
+    {
+     "id": "m3",
+     "nombre": "3",
+     "forma": "redonda",
+     "asientos": 10,
+     "x": 623,
+     "y": 1881
+    },
+    {
+     "id": "m4",
+     "nombre": "4",
+     "forma": "redonda",
+     "asientos": 10,
+     "x": 353,
+     "y": 1791
+    },
+    {
+     "id": "m5",
+     "nombre": "5",
+     "forma": "redonda",
+     "asientos": 10,
+     "x": 1095,
+     "y": 1623
+    },
+    {
+     "id": "m6",
+     "nombre": "6",
+     "forma": "redonda",
+     "asientos": 10,
+     "x": 820,
+     "y": 1623
+    },
+    {
+     "id": "m7",
+     "nombre": "7",
+     "forma": "redonda",
+     "asientos": 10,
+     "x": 562,
+     "y": 1623
+    },
+    {
+     "id": "m8",
+     "nombre": "8",
+     "forma": "redonda",
+     "asientos": 10,
+     "x": 443,
+     "y": 483
+    },
+    {
+     "id": "m9",
+     "nombre": "9",
+     "forma": "redonda",
+     "asientos": 10,
+     "x": 770,
+     "y": 469
+    },
+    {
+     "id": "m10",
+     "nombre": "10",
+     "forma": "redonda",
+     "asientos": 10,
+     "x": 599,
+     "y": 654
+    },
+    {
+     "id": "m11",
+     "nombre": "11",
+     "forma": "redonda",
+     "asientos": 10,
+     "x": 936,
+     "y": 654
+    },
+    {
+     "id": "m12",
+     "nombre": "12",
+     "forma": "redonda",
+     "asientos": 10,
+     "x": 1255,
+     "y": 654
+    },
+    {
+     "id": "m13",
+     "nombre": "13",
+     "forma": "redonda",
+     "asientos": 10,
+     "x": 1104,
+     "y": 478
+    }
+   ],
+   "orden": {},
+   "zonas": [
+    {
+     "id": "z-pista",
+     "nombre": "Pista de baile",
+     "forma": "rect",
+     "x": 889,
+     "y": 1095,
+     "w": 568,
+     "h": 539,
+     "color": "#7c3aed"
+    },
+    {
+     "id": "z-dj",
+     "nombre": "DJ",
+     "forma": "rect",
+     "x": 843,
+     "y": 275,
+     "w": 261,
+     "h": 133,
+     "color": "#be185d"
+    },
+    {
+     "id": "z-barra",
+     "nombre": "Barra",
+     "forma": "rect",
+     "x": 225,
+     "y": 1104,
+     "w": 87,
+     "h": 435,
+     "color": "#b45309"
+    },
+    {
+     "id": "z-dulces",
+     "nombre": "Mesa de dulces",
+     "forma": "rect",
+     "x": 1481,
+     "y": 1017,
+     "w": 87,
+     "h": 319,
+     "color": "#db2777"
+    },
+    {
+     "id": "z-bbq",
+     "nombre": "BBQ",
+     "forma": "rect",
+     "x": 1487,
+     "y": 1423,
+     "w": 75,
+     "h": 203,
+     "color": "#ea580c"
+    },
+    {
+     "id": "z-entrada",
+     "nombre": "Entrada",
+     "forma": "rect",
+     "x": 863,
+     "y": 2278,
+     "w": 203,
+     "h": 174,
+     "color": "#2563eb"
+    },
+    {
+     "id": "z-fotos",
+     "nombre": "Cabina de fotos",
+     "forma": "rect",
+     "x": 1243,
+     "y": 2134,
+     "w": 186,
+     "h": 128,
+     "color": "#0891b2"
+    },
+    {
+     "id": "z-lounge",
+     "nombre": "Salitas lounge",
+     "forma": "poligono",
+     "x": 422,
+     "y": 1087,
+     "w": 232,
+     "h": 609,
+     "pts": [
+      [
+       -116,
+       -290
+      ],
+      [
+       116,
+       -174
+      ],
+      [
+       116,
+       174
+      ],
+      [
+       -116,
+       290
+      ]
+     ],
+     "color": "#0f766e",
+     "comodin": true
+    }
+   ]
+  },
+  "envivo": {
+   "publico": true
+  }
+ }
+}

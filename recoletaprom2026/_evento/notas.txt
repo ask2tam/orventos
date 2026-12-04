@@ -1,0 +1,46 @@
+
+
+taskkill /F /IM msedge.exe
+"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --allow-file-access-from-files
+
+
+portada -> https://invitaciones.parteydetalles.com/prom-recoleta
+invitación -> https://invitaciones.parteydetalles.com/prom-recoleta/pre-prom
+
+
+
+500
+
+Esta vez trabajaremos en un proyecto un tanto distinto se trata de una fiesta de promoción de colegio "recoletaprom2026" aprovecharemos también para dotar al motor 1.3.3 de nuevas funciones y ver como generalizamos su uso a cualquier tipo de evento.
+
+portada.html tiene elementos como el fondo con bolas de fiesta, el ticket desglosable reconstruyela completamamente para que se vea como el diseño original de forma que no dependamos de las restricción que inpone canva y sea responsivo también, reutiliza las fuentes originales y el filtro de la imagen del fondo. La animación es un poco distinta en este proyecto el ticket consta de 2 cuerpos, en el primero podemos añadir en la parte inferior un boton para ver la invitación y en el segundo sería un botón para el RSVP (los chicos no estan al tanto de que es RSVP ni de un lenguaje tan formal asi que dejemos otra frase que puedas entender). Debe quedar claro que estos son dos botones (muchas personas se confunden y creen que eso es todo y no hacen click) considera alguna animación para llamar a la acción. Respecto a la animación cualquiera sea el botón que aprieten, el ticket se desglosa como separandose, se agranda ligeramente la imagen para revelar en una transición suave la invitación o el rsvp, los controles de musica aparecen, aun no he colocado assets/musica.mp3 por el problema que te detallo más adelante.
+
+invitación.html es el canva que guarde de la web original, sin embargo algunos elementos están rotos como la canción que no empieza al dar play, ese elemento se retira pues lo reemplazaremos en el index.html que construyes agrupando portada+invitación y la canción suena luego de la animación del ticket desglosandose. Hay otro elemento que es una bola girando en la parte superior, no me aparece en la copia pero en el original si, por fuera pude descragar el elemento (7910142d845874dc37ecfc8ebd5fda59.mp4) pero no lo reconoció, intégralo en index.html. El promise_all con lo minimo indispensable musica(por incluir), supabase, ticket, background, etc. carga rápida real. Anima adecualamente los elementos de la invitación mediante la listas de animaciones con cierto criterio natural, no al azar. En la cuenta regresiva reemplazar el iframe con nuestra versión de contador propio. Agregemos los creditos hecho con amor con el icono discreto que se muestre solo al final y desaparesca al volver hacer scroll-up, colocalo a la izquierda. Recuerda que todos estos diseños son canva asi que tendremos un shadow dom y como siempre se deben mostrar todas las animación ignora reducir movimiento.
+
+Dale una revisada a los 5 words que son la lista de los alumnos, consolida todo en un excel para cargar al panel sin contratiempos. Revisa el plano de distribución de mesas, hay mucho detalle pero considera solo lo importante ubicación de mesas, pista, DJ, entrada, barra, mesa de dulce, salitas longe. Ayudame configurando tambien el panel con los detalles de opciones, fechas (RSVP abierto hasta el inicio del evento), lugar, etc que luego podamos por un simulador para inyectar al evento, opciones para simular llegadas, resetear todo, etc que ya venimos trabajando dejemos esto en la ruta del evento (no en la demo)
+
+Ahora vienen los cambios al motor esta será la version 1.3.4:
+En configuración cuida que las opciones del formulario se mantengan en una linea ej "Pedir los nombre" salta a una nueva, para ello habría que resumir la idea de la opciones con este problema.
+En el RSVP "Asistiras a nuestra boda" no aplica la pregunta, evalua que opciones tenemos editar el html o podemos manejarlo en la configuración. Sobre el texto debe ser algo más coloquial sugiere a mi se me ocurre "¿Vas a la mejor fiesta del año?"
+Los chicos por lo general van solos, las parejas son de la misma promo por lo general, pero si pueden haber casos en que van con pareja de afuera por ese lado no creo que haya problema con el RSVP porque para esos casos pondremos 2 pases, cierto?
+Preguntemos por lista de canciones para el DJ, alergias, si usará el servicio de bus desde Lima y dejar un mensaje a la Promo
+Ahora aqui viene algo nuevo quiero habilitar una funcionalidad para que los chicos escogan su mesa, como si se tratase de los asientos para la entrada de cine por puesta de mano, los primeros en llegar ganan la silla. Algunos alumnos seguro coordinarán entre ellos para sentarse juntos por afinidad y las parejas también querrán hacerlo, para todo esto deberan tener acceso al plano dibujado y el detalle zoom pero solo podrán separar su sitio o moverse a otro libre, no podrán modificar el sitio de otros. El formulario se cierra 1 hora antes del inicio del evento.
+El comité organizador y el Administrador como siempre si que pueden mover sitios e incorporar a los alumnos que no hayan usado esta opción para terminar de cuadrar todos los sitios disponibles antes de que empiece el evento. Asi en la entrada podrán saber su sitio final.
+Como siempre estas opciones no deben romper proyectos anteriores.
+
+
+
+[CREDENCIALES]
+Panel de Invitados -> https://orventos.parteydetalles.com/v1/panel?p=
+Usuarios -> 
+Contraseña -> 
+Instrucciones -> Una vez que ingresen pueden cambiar su contraseña
+Hemos ingresado los invitados de excel, se juntó nombre del invitado + acompañante, se consideraron los pases al margen de los nombres y se respeto la categorización dada que ayudará a realizar seguimiento a determinados grupos. Los links se configuraron para respetar el idioma.
+Para enviar los links pueden hacerlo a través del panel con copiar link y mandar por el medio que crean conveniente, el panel ofrece facilidad para mandar los links por whatsapp en caso hayan definido un nro en la base de datos sino igual pueden asignar el mensaje a un contacto dentro de whatsapp. Pueden escoger entre distintas plantillas de mesajes preconfigurados o crear nuevas con el mensaje que quieran mandar o pedir a la IA que les ayude creando un mensaje personalizado al estilo que quieran y guardar la plantilla.
+Pueden hacer seguimiento a los KPIs, buscar invitados, filtrar por grupos y respuestas. Todas las aperturas, respuestas y ultima edición se guardan en tiempo real. Un reporte diario automático se enviará a sus correos en caso hayan cambios en las respuestas.
+Otras funciones alternativas -> Personalizar preguntas, colores, formatos, limitar fecha de respuestas, responder a traves del RSVP si hubiera una consulta puntual abierta, utilizar el QR en el evento para registrar los ingresos brindando accesos a personal encargado.
+
+[REPORTE]
+M.meieralvarez@gmail.com, javierberrospi20@gmail.com, aris.rodriguez.faves@gmail.com, miguel.tam.wong@gmail.com
+
+

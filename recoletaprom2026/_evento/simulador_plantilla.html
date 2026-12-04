@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Simulador · PROM Recoleta 2026</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.45' stop-color='%2353E4E0'/%3E%3Cstop offset='1' stop-color='%230a7f7b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M32 2v8' stroke='%231A1919' stroke-width='3'/%3E%3Ccircle cx='32' cy='36' r='25' fill='url(%23g)' stroke='%231A1919' stroke-width='3'/%3E%3Cpath d='M9 30h46M8 40h48M14 21h36M14 50h36M32 11v50M21 14c-5 12-5 32 0 44M43 14c5 12 5 32 0 44' stroke='%231A1919' stroke-opacity='.45' stroke-width='1.6' fill='none'/%3E%3Cpath d='M51 6l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23F5C542'/%3E%3C/svg%3E">
+<!-- simulador.html — recoletaprom2026 · lo genera generar.py (configuración de evento.json + lista de alumnos incluidas).
+     Ábrelo con doble clic. Hace llamadas REALES a Supabase: como el panel (configurar, cargar alumnos, resetear, con tu sesión de admin),
+     como un alumno (confirmar y elegir sitio, sin sesión) y como recepción (llegadas). Es el evento REAL: usa «Reset» antes de enviar los links. -->
+<style>
+  :root { --t: #0a7f7b; --t2: #0BA5A0; --tinta: #292524; --suave: #78716c; --linea: #e7e5e4; --papel: #fafaf9; --ok: #15803d; --mal: #b91c1c; --oro: #9c7a4b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tinta); background: var(--papel); }
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 20px; background: linear-gradient(180deg, var(--t2), var(--t)); color: #fff; }
+  header h1 { margin: 0; font: italic 700 22px/1.1 Georgia, serif; }
+  header small { opacity: .85; }
+  .estado { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: 12.5px; white-space: nowrap; }
+  .chip b { font-variant-numeric: tabular-nums; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; padding: 18px 20px 40px; max-width: 1400px; margin: auto; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  section { background: #fff; border: 1px solid var(--linea); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; }
+  section h2 { margin: 0 0 4px; font: 700 16px/1.2 system-ui; display: flex; align-items: center; gap: 8px; }
+  section h2 .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--t); color: #fff; font-size: 12px; }
+  section > p { margin: 0 0 12px; color: var(--suave); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  button.acc { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 3px; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--linea); background: #fff; transition: .15s; }
+  button.acc:hover { border-color: var(--t2); box-shadow: 0 4px 14px rgba(31,122,127,.12); transform: translateY(-1px); }
+  button.acc:focus-visible { outline: 2px solid var(--t); outline-offset: 2px; }
+  button.acc b { font-size: 14px; }
+  button.acc span { font-size: 12px; color: var(--suave); }
+  button.acc.prim { background: linear-gradient(180deg, var(--t2), var(--t)); color: #fff; border-color: transparent; }
+  button.acc.prim span { color: rgba(255,255,255,.85); }
+  button.acc.peligro b { color: var(--mal); }
+  button.acc[disabled] { opacity: .45; pointer-events: none; }
+  .campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  label { display: grid; gap: 4px; font-size: 12px; color: var(--suave); }
+  input[type=text], input[type=email], input[type=password] { font: inherit; padding: 8px 10px; border: 1px solid var(--linea); border-radius: 10px; color: var(--tinta); background: #fff; width: 100%; }
+  .fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .btn { all: unset; cursor: pointer; padding: 8px 14px; border-radius: 10px; background: var(--t); color: #fff; font-weight: 600; }
+  .btn.sec { background: #fff; color: var(--tinta); border: 1px solid var(--linea); }
+  .btn[disabled] { opacity: .45; pointer-events: none; }
+  .rango { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .rango input { width: 140px; accent-color: var(--t); }
+  .rango output { min-width: 42px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .progreso { height: 8px; border-radius: 8px; background: #f0eeec; overflow: hidden; flex: 1; min-width: 160px; }
+  .progreso i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--t2), var(--t)); transition: width .2s; }
+  .aviso { margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; background: #fff7ed; color: #9a3412; font-size: 12.5px; }
+  .ok-txt { color: var(--ok); } .mal-txt { color: var(--mal); }
+  aside { position: sticky; top: 76px; align-self: start; }
+  #log { height: calc(100vh - 210px); min-height: 300px; overflow: auto; margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
+  #log li { display: grid; grid-template-columns: 58px 1fr; gap: 8px; padding: 5px 2px; border-bottom: 1px dotted var(--linea); }
+  #log time { color: var(--suave); font-variant-numeric: tabular-nums; }
+  #log li.err { color: var(--mal); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .kpis div { padding: 8px; border-radius: 10px; background: var(--papel); text-align: center; }
+  .kpis b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .kpis small { color: var(--suave); font-size: 11px; }
+  details { margin-top: 10px; font-size: 12.5px; color: var(--suave); } details summary { cursor: pointer; }
+</style>
+
+</head>
+<body>
+<header>
+  <div><h1>Simulador · PROM Recoleta 2026</h1><small id="resumen"></small></div>
+  <div class="estado"><span class="chip" id="c-sesion">Sin sesión</span><span class="chip">Evento: <b id="c-slug"></b></span><span class="chip" id="c-est">—</span></div>
+</header>
+<main>
+<div>
+  <section>
+    <h2><span class="n">0</span> Conexión</h2>
+    <p>URL y llave publicable de <code>v1/assets/pyd-config.js</code>. Inicia sesión con la cuenta <b>admin</b> (configurar, cargar alumnos, leer la lista y resetear). Las respuestas se envían como un alumno, sin sesión.</p>
+    <div class="campos">
+      <label>Supabase URL<input type="text" id="f-url" autocomplete="off"></label>
+      <label>Llave publicable (anon)<input type="text" id="f-anon" autocomplete="off"></label>
+      <label>Correo (admin)<input type="email" id="f-email" autocomplete="username"></label>
+      <label>Contraseña<input type="password" id="f-clave" autocomplete="current-password"></label>
+    </div>
+    <div class="fila"><button class="btn" id="b-entrar" type="button">Iniciar sesión</button><button class="btn sec" id="b-estado" type="button">Ver estado del evento</button><span id="m-con" style="font-size:12.5px"></span></div>
+  </section>
+
+  <section>
+    <h2><span class="n">1</span> Configurar el evento</h2>
+    <input type="file" id="f-plano" accept=".json,application/json" hidden>
+    <p>Deja el panel listo: fechas (RSVP abierto hasta el <b>sábado 5, 7:00 p. m.</b> — 1 h antes del inicio), lugar, textos de la Promo, preguntas (bus, canciones para el DJ, alergias, mensaje), «Elige tu mesa» y el plano (13 mesas de 10, pista, DJ, barra, dulces, BBQ, entrada, cabina de fotos y salitas lounge como comodín).</p>
+    <div class="grid">
+      <button class="acc prim" type="button" data-c="config"><b>⚙️ Aplicar configuración</b><span>Crea el evento si no existe o actualiza su configuración. No toca a los alumnos ni sus respuestas.</span></button>
+      <button class="acc prim" type="button" data-c="alumnos"><b>🎓 Cargar los 119 alumnos</b><span>Solo agrega a los que falten (por nombre). Igual que importar el Excel en el panel.</span></button>
+      <button class="acc" type="button" data-c="plano"><b>🗺️ Reponer el plano vacío</b><span>Vuelve a dibujar mesas y espacios y suelta TODOS los sitios elegidos.</span></button>
+      <button class="acc" type="button" data-c="planoBajar"><b>💾 Guardar solo el plano</b><span>Descarga mesas, espacios y sitios asignados (plano_…json). No incluye alumnos ni respuestas.</span></button>
+      <button class="acc" type="button" data-c="planoSubir"><b>📂 Aplicar solo un plano…</b><span>Reemplaza mesas y espacios por los del archivo; puedes incluir o no los sitios asignados.</span></button>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span> Los alumnos responden y eligen su sitio</h2>
+    <p>Como desde su link: confirman (bus, canciones, alergias, mensaje) y separan su silla en el plano. Mira el panel y el Gestor de Mesas en otra pestaña.</p>
+    <div class="fila">
+      <span class="rango">Alumnos <input type="range" id="r-n" min="5" max="119" value="40"><output id="o-n"></output></span>
+      <span class="rango">en <input type="range" id="r-s" min="15" max="240" step="5" value="60"><output id="o-s"></output></span>
+      <span class="rango">van <input type="range" id="r-si" min="50" max="100" value="92"><output id="o-si"></output></span>
+    </div>
+    <div class="fila">
+      <button class="btn" id="b-pico" type="button">▶ Iniciar ola de respuestas</button><button class="btn sec" id="b-pico-p" type="button" disabled>⏸ Pausa</button><button class="btn sec" id="b-pico-x" type="button" disabled>⏹ Detener</button>
+      <div class="progreso"><i id="p-pico"></i></div><span id="t-pico" style="font-size:12.5px;min-width:70px"></span>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <button class="acc" type="button" data-r="uno"><b>🙋 Un alumno confirma y elige</b><span>Se sienta cerca de los de su sección.</span></button>
+      <button class="acc" type="button" data-r="grupo"><b>👯 Grupo de 4 amigos</b><span>Misma sección, eligen juntos en la misma mesa.</span></button>
+      <button class="acc" type="button" data-r="pareja"><b>💑 Pareja de afuera (2 pases)</b><span>Sube a 2 pases, confirma con el nombre de su pareja y separa 2 sitios juntos.</span></button>
+      <button class="acc" type="button" data-r="carrera"><b>⚡ Carrera por la misma silla</b><span>2 alumnos piden el mismo sitio a la vez: solo uno lo gana.</span></button>
+      <button class="acc" type="button" data-r="cambia"><b>🔄 Alguien se cambia de mesa</b><span>Suelta su sitio y elige otro libre.</span></button>
+      <button class="acc" type="button" data-r="no"><b>😢 Alguien no podrá ir</b><span>Responde «no»: su sitio se libera solo.</span></button>
+      <button class="acc" type="button" data-r="abre"><b>👀 Abren sin responder</b><span>5 alumnos abren su link (vistas).</span></button>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span> El día de la Prom · recepción</h2>
+    <p>Abre recepción (<code>v1/staff.html</code>) › 📺 pantalla en vivo, o el panel. Necesita la sesión (admin o staff).</p>
+    <div class="fila">
+      <span class="rango">Llegan en <input type="range" id="r-ls" min="20" max="300" step="10" value="90"><output id="o-ls"></output></span>
+      <span class="rango">Registradores <input type="range" id="r-k" min="1" max="6" value="3"><output id="o-k"></output></span>
+      <span class="rango">Cada registro <input type="range" id="r-sv" min="1" max="12" value="4"><output id="o-sv"></output></span>
+      <span class="rango">Sin RSVP <input type="range" id="r-pe" min="0" max="30" value="6"><output id="o-pe"></output></span>
+    </div>
+    <p style="margin:6px 0 0;font-size:12.5px;color:var(--suave)">Como en la puerta real: los buses llegan en oleadas, los demás de a pocos; se forma una <b>cola</b> y la atienden los registradores (cada uno tarda «Cada registro» segundos, con variación). «Sin RSVP» = % de alumnos que nunca respondieron y llegan igual. <span id="cola-txt"></span></p>
+    <div class="fila">
+      <button class="btn" id="b-lleg" type="button">▶ Iniciar llegadas</button><button class="btn sec" id="b-lleg-p" type="button" disabled>⏸ Pausa</button><button class="btn sec" id="b-lleg-x" type="button" disabled>⏹ Detener</button>
+      <div class="progreso"><i id="p-lleg"></i></div><span id="t-lleg" style="font-size:12.5px;min-width:70px"></span>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <button class="acc" type="button" data-l="sig"><b>🚪 Llega el siguiente</b><span>Un confirmado con mesa.</span></button>
+      <button class="acc" type="button" data-l="bus"><b>🚌 Llega un bus</b><span>De 15 a 25 alumnos que marcaron el bus, juntos.</span></button>
+      <button class="acc" type="button" data-l="sorpresa"><b>😮 Dijo que no… y vino</b><span>Llega alguien que respondió «no»: va al lounge comodín.</span></button>
+      <button class="acc" type="button" data-l="sinmesa"><b>🛋 Llega sin sitio</b><span>Confirmó pero no eligió mesa: va al comodín.</span></button>
+      <button class="acc" type="button" data-l="pendiente"><b>🤷 Llega sin haber respondido</b><span>Nunca revisó el RSVP (pendiente): se registra igual y va al comodín.</span></button>
+      <button class="acc peligro" type="button" data-l="reset"><b>↺ Ingresos a 0</b><span>Para repetir la toma.</span></button>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span> Respaldo</h2>
+    <p>Descarga en un archivo <b>.json</b> todo lo del evento: configuración (formulario, textos, colores, fechas), plano con los sitios elegidos, alumnos con sus respuestas e ingresos, accesos e historial. Con <b>Restaurar</b> lo vuelves a dejar exactamente así (también después de «Borrar el evento»).</p>
+    <div class="grid">
+      <button class="acc prim" type="button" data-b="bajar"><b>💾 Descargar respaldo</b><span>recoletaprom2026_AAAA-MM-DD_HHMM.json</span></button>
+      <button class="acc" type="button" data-b="subir"><b>📂 Restaurar un respaldo…</b><span>Reemplaza configuración, plano y alumnos por los del archivo (códigos y links se conservan).</span></button>
+    </div>
+    <input type="file" id="f-respaldo" accept=".json,application/json" hidden>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span> Resetear</h2>
+    <p><b>Antes de enviar los links</b> deja el evento limpio. Ambas opciones piden confirmación.</p>
+    <div class="grid">
+      <button class="acc peligro" type="button" data-x="suave"><b>🔄 Borrar respuestas, sitios e ingresos</b><span>Deja a los 119 alumnos como recién cargados (1 pase), con el plano vacío. El historial de la prueba queda en el panel.</span></button>
+      <button class="acc peligro" type="button" data-x="nada"><b>🗑 Borrar el evento (como si no hubiera existido)</b><span>Elimina configuración, plano, alumnos, respuestas, historial y accesos. Antes descarga un respaldo automático.</span></button>
+      <button class="acc peligro" type="button" data-x="total"><b>💥 Reset total</b><span>Borra alumnos, respuestas e historial, repone el plano y vuelve a cargar a los 119 alumnos (códigos nuevos).</span></button>
+    </div>
+  </section>
+</div>
+<aside>
+  <section>
+    <h2>Registro</h2>
+    <div class="kpis"><div><b id="k-si">0</b><small>confirmaron</small></div><div><b id="k-sit">0</b><small>sitios elegidos</small></div><div><b id="k-lleg">0</b><small>llegaron</small></div></div>
+    <ul id="log"></ul>
+    <div class="fila"><button class="btn sec" id="b-limpiar" type="button">Limpiar registro</button></div>
+  </section>
+</aside>
+</main>
+<script>
+'use strict';
+const EV = /*__EVENTO__*/null, ALUMNOS = /*__ALUMNOS__*/[], CFG = /*__CFG__*/{ url: '', anon: '' };
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const SLUG = EV.slug; $('#c-slug').textContent = SLUG;
+$('#resumen').textContent = `${ALUMNOS.length} alumnos · ${EV.tarjeta.mesas.mesas.length} mesas de 10 · cierra ${new Date(EV.fecha_limite).toLocaleString('es-PE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
+const LS = 'pyd.sim.' + SLUG + '.';
+$('#f-url').value = localStorage.getItem(LS + 'url') || CFG.url; $('#f-anon').value = localStorage.getItem(LS + 'anon') || CFG.anon; $('#f-email').value = localStorage.getItem(LS + 'email') || '';
+['url', 'anon', 'email'].forEach(k => $('#f-' + k).addEventListener('change', e => localStorage.setItem(LS + k, e.target.value.trim())));
+const URL_ = () => $('#f-url').value.trim().replace(/\/$/, ''), ANON = () => $('#f-anon').value.trim();
+let TOKEN = null;
+
+/* ------------------------------------------------------------ red */
+function cab(sesion) { const h = { 'Content-Type': 'application/json', apikey: ANON() }; if (sesion && TOKEN) h.Authorization = 'Bearer ' + TOKEN; else if (/^eyJ/.test(ANON())) h.Authorization = 'Bearer ' + ANON(); return h; }
+async function api(ruta, { method = 'GET', body, sesion = true, prefer } = {}) {
+  if (!URL_() || !ANON()) throw new Error('Completa la URL y la llave (sección 0).');
+  const h = cab(sesion); if (prefer) h.Prefer = prefer;
+  const r = await fetch(URL_() + ruta, { method, headers: h, body: body == null ? undefined : JSON.stringify(body) });
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+  if (!r.ok) throw new Error(`${method} ${ruta.split('?')[0]}: ${r.status} ${(j && (j.message || j.error_description || j.msg)) || t.slice(0, 140)}`);
+  return j;
+}
+const rpc = (fn, args, sesion) => api('/rest/v1/rpc/' + fn, { method: 'POST', body: args, sesion });
+const conSesion = () => { if (!TOKEN) throw new Error('Inicia sesión con la cuenta admin (sección 0).'); };
+$('#b-entrar').onclick = async () => {
+  const m = $('#m-con'); m.textContent = 'Entrando…'; m.className = '';
+  try { const j = await api('/auth/v1/token?grant_type=password', { method: 'POST', sesion: false, body: { email: $('#f-email').value.trim(), password: $('#f-clave').value } });
+    TOKEN = j.access_token; $('#c-sesion').textContent = '🔓 ' + ((j.user && j.user.email) || 'sesión'); m.textContent = '✓ Sesión iniciada'; m.className = 'ok-txt'; estado();
+  } catch (e) { m.textContent = e.message; m.className = 'mal-txt'; }
+};
+
+/* ------------------------------------------------------------ registro */
+function log(t, err) { const li = document.createElement('li'); if (err) li.className = 'err'; li.innerHTML = `<time>${new Date().toLocaleTimeString('es-PE', { hour12: false })}</time><span></span>`; li.lastChild.textContent = t; $('#log').prepend(li); while ($('#log').children.length > 400) $('#log').lastChild.remove(); }
+$('#b-limpiar').onclick = () => { $('#log').innerHTML = ''; };
+async function seguro(f, et) { try { return await f(); } catch (e) { log(`⚠ ${et ? et + ': ' : ''}${e.message}`, true); return null; } }
+let semilla = Date.now() % 2147483647 || 7; const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const elegirUno = a => a[Math.floor(azar() * a.length)];
+const espera = ms => new Promise(r => setTimeout(r, ms));
+
+/* ------------------------------------------------------------ evento y lista (con la sesión de admin) */
+let PID = null, LISTA = [];
+async function idEvento() { if (PID) return PID; const r = await api(`/rest/v1/proyectos?slug=eq.${SLUG}&select=id`); PID = r && r[0] ? r[0].id : null; return PID; }
+async function leerLista() {
+  conSesion(); const id = await idEvento(); if (!id) throw new Error('El evento todavía no existe: usa «Aplicar configuración».');
+  LISTA = await api(`/rest/v1/invitados?proyecto_id=eq.${id}&select=id,codigo,nombre,categoria,asistencia,pases_asignados,pases_confirmados,mesa,respuestas,ingreso_pases&order=id`);
+  return LISTA;
+}
+async function estado() {
+  if (TOKEN && !(await idEvento().catch(() => null))) { $('#c-est').textContent = 'Evento sin crear'; log('ℹ️ El evento todavía no existe: usa «Aplicar configuración».'); return null; }
+  return seguro(async () => {
+    const L = await leerLista(), si = L.filter(i => i.asistencia === 'si'), sit = L.filter(i => i.mesa);
+    $('#k-si').textContent = si.length; $('#k-sit').textContent = sit.length; $('#k-lleg').textContent = L.reduce((s, i) => s + (i.ingreso_pases || 0), 0);
+    $('#c-est').textContent = `${L.length} alumnos · ${si.length} sí · ${L.filter(i => i.asistencia === 'no').length} no · ${sit.length} con sitio`;
+    return L;
+  }, 'Estado');
+}
+$('#b-estado').onclick = estado;
+
+/* ------------------------------------------------------------ 1 · configurar */
+const CAMPOS_P = ['nombre', 'activo', 'fecha_limite', 'permitir_nuevos', 'pases_max', 'idioma', 'credito', 'pais_tel', 'mensaje_whatsapp', 'formulario'];
+async function configurar() {
+  conSesion(); const id = await idEvento(), cuerpo = {}; CAMPOS_P.forEach(k => { cuerpo[k] = EV[k]; });
+  if (!id) {
+    const r = await api('/rest/v1/proyectos', { method: 'POST', prefer: 'return=representation', body: { slug: SLUG, ...cuerpo, tarjeta: EV.tarjeta } });
+    PID = r[0].id; log('⚙️ Evento creado con su configuración y el plano');
+  } else {
+    const act = await api(`/rest/v1/proyectos?id=eq.${id}&select=tarjeta`), tj = (act[0] && act[0].tarjeta) || {};
+    const mesas = tj.mesas && tj.mesas.mesas && tj.mesas.mesas.length ? tj.mesas : EV.tarjeta.mesas;          // conserva el plano (y los sitios ya elegidos)
+    await api(`/rest/v1/proyectos?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: { ...cuerpo, tarjeta: { ...EV.tarjeta, ...{ mesas } } } });
+    log('⚙️ Configuración actualizada (el plano y los sitios elegidos se conservaron)');
+  }
+  try { await api(`/rest/v1/proyectos?id=eq.${PID}`, { method: 'PATCH', prefer: 'return=minimal', body: { reporte_destinatarios: EV.reporte_destinatarios } }); log('✉️ Reporte diario a: ' + EV.reporte_destinatarios); }
+  catch (e) { log('ℹ️ Reporte diario: ejecuta 02_reporte_diario.sql para poder guardar los destinatarios', true); }
+}
+async function cargarAlumnos() {
+  const id = await idEvento(); if (!id) throw new Error('Primero «Aplicar configuración».');
+  const ya = new Set((await leerLista()).map(i => norm(i.nombre))), faltan = ALUMNOS.filter(a => !ya.has(norm(a.nombre)));
+  for (let k = 0; k < faltan.length; k += 100) await api('/rest/v1/invitados', { method: 'POST', prefer: 'return=minimal', body: faltan.slice(k, k + 100).map(a => ({ proyecto_id: id, nombre: a.nombre, categoria: a.categoria, pases_asignados: 1, origen: 'importacion' })) });
+  log(faltan.length ? `🎓 ${faltan.length} alumnos cargados` : '🎓 Ya estaban los 119 alumnos'); await estado();
+}
+async function planoBajar() {
+  conSesion(); const id = await idEvento(); if (!id) throw new Error('El evento no existe');
+  const r = await api(`/rest/v1/proyectos?id=eq.${id}&select=tarjeta`), m = (r[0] && r[0].tarjeta || {}).mesas;
+  if (!m || !(m.mesas || []).length) throw new Error('El evento no tiene plano');
+  const n = descargarComo({ tipo: 'pyd-plano', slug: SLUG, creado: new Date().toISOString(), mesas: m }, 'plano');
+  const sitios = Object.values(m.orden || {}).reduce((t, a) => t + a.filter(Boolean).length, 0);
+  log(`💾 Plano guardado: ${n} · ${m.mesas.length} mesas, ${(m.zonas || []).length} espacios, ${sitios} sitios asignados`);
+}
+async function planoSubir(obj) {
+  conSesion(); const id = await idEvento(); if (!id) throw new Error('El evento no existe');
+  const m = obj && obj.tipo === 'pyd-plano' ? obj.mesas : obj && obj.tipo === 'pyd-respaldo-evento' ? (obj.proyecto.tarjeta || {}).mesas : null;
+  if (!m || !Array.isArray(m.mesas)) throw new Error('El archivo no es un plano (ni un respaldo con plano)');
+  if (!confirm(`¿Reemplazar el plano actual por el del archivo (${m.mesas.length} mesas, ${(m.zonas || []).length} espacios)?`)) return;
+  const conSitios = Object.keys(m.orden || {}).length && confirm('¿Aplicar también los SITIOS asignados del archivo?\n\nAceptar = sí, cada alumno queda en el sitio del archivo.\nCancelar = solo mesas y espacios; todos los sitios quedan libres.');
+  const act = await api(`/rest/v1/proyectos?id=eq.${id}&select=tarjeta`), L = await leerLista(), porCod = Object.fromEntries(L.map(i => [i.codigo, i]));
+  const orden = {}, mesaDe = {};
+  if (conSitios) Object.entries(m.orden).forEach(([mesa, a]) => { orden[mesa] = a.map(x => { const c = x && String(x).split('.')[0]; if (!c || !porCod[c]) return null; mesaDe[c] = mesa; return x; }); });
+  await api(`/rest/v1/proyectos?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: { tarjeta: { ...(act[0].tarjeta || {}), mesas: { ...m, orden, actualizado: new Date().toISOString() } } } });
+  /* la columna «mesa» de cada alumno, igual que el plano (por grupos: una petición por mesa) */
+  const grupos = {}; L.forEach(i => { const nueva = mesaDe[i.codigo] || ''; if ((i.mesa || '') !== nueva) (grupos[nueva] = grupos[nueva] || []).push(i.codigo); });
+  for (const [mesa, cods] of Object.entries(grupos)) for (let k = 0; k < cods.length; k += 80)
+    await api(`/rest/v1/invitados?proyecto_id=eq.${id}&codigo=in.(${cods.slice(k, k + 80).join(',')})`, { method: 'PATCH', prefer: 'return=minimal', body: { mesa } });
+  log(`📂 Plano aplicado: ${m.mesas.length} mesas${conSitios ? `, ${Object.keys(mesaDe).length} alumnos en su sitio` : ', sitios libres'}`); await estado();
+}
+async function planoVacio() {
+  const id = await idEvento(); if (!id) throw new Error('El evento no existe');
+  if (!confirm('¿Reponer el plano y soltar TODOS los sitios elegidos?')) return;
+  const act = await api(`/rest/v1/proyectos?id=eq.${id}&select=tarjeta`);
+  await api(`/rest/v1/proyectos?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: { tarjeta: { ...(act[0].tarjeta || {}), mesas: { ...EV.tarjeta.mesas, orden: {} } } } });
+  await api(`/rest/v1/invitados?proyecto_id=eq.${id}&mesa=neq.`, { method: 'PATCH', prefer: 'return=minimal', body: { mesa: '' } });
+  log('🗺️ Plano repuesto: todos los sitios quedaron libres'); await estado();
+}
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+$$('[data-c]').forEach(b => b.onclick = () => seguro(async () => {
+  if (b.dataset.c === 'planoSubir') { conSesion(); return $('#f-plano').click(); }
+  b.disabled = true; try { await ({ config: configurar, alumnos: async () => { conSesion(); await cargarAlumnos(); }, plano: async () => { conSesion(); await planoVacio(); }, planoBajar })[b.dataset.c](); } finally { b.disabled = false; } }, 'Configurar'));
+$('#f-plano').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) seguro(async () => planoSubir(JSON.parse(await f.text())), 'Plano'); };
+
+/* ------------------------------------------------------------ 2 · como alumno (sin sesión) */
+const CANCIONES = ['Gasolina – Daddy Yankee', 'Mr. Brightside – The Killers', 'Tusa – Karol G', 'La Bachata – Manuel Turizo', 'Despacito', 'Bohemian Rhapsody – Queen', 'Pepas – Farruko', 'Me Porto Bonito – Bad Bunny', 'Cumbia: Como un lobo', 'Danza Kuduro', 'Levitating – Dua Lipa', 'Uptown Funk'];
+const MENSAJES = ['¡La mejor promo del mundo! 💙', '¡Por fin llegó! A romperla en la pista 🎉', 'Gracias comité por todo el esfuerzo 🙌', '¡Que sea inolvidable! ✨', 'Recoleta 2026 🔥🔥', '', '', ''];
+const ALERG = ['', '', '', '', '', 'Intolerancia a la lactosa', 'Alergia a los mariscos', 'Vegetariana'];
+const BUS = ['Sí, ida y vuelta', 'Sí, ida y vuelta', 'Solo vuelta', 'No, llego por mi cuenta'];
+async function abrir(i) { await rpc('rsvp_obtener', { p_proyecto: SLUG, p_codigo: i.codigo, p_registrar: true }, false); }
+async function responder(i, asis, pc, acomp) {
+  const resp = asis === 'si' ? { bus: elegirUno(BUS), canciones: azar() < .6 ? mezclar(CANCIONES).slice(0, 1 + Math.floor(azar() * 3)).join('\n') : '', alergias: elegirUno(ALERG) } : {};
+  Object.keys(resp).forEach(k => { if (!resp[k]) delete resp[k]; });
+  const msg = asis === 'si' ? elegirUno(MENSAJES) : 'Lo siento mucho, ¡disfruten por mí! 💙';
+  const r = await rpc('rsvp_guardar', { p_proyecto: SLUG, p: { modo: 'codigo', codigo: i.codigo, nombre: i.nombre, asistencia: asis, pases_confirmados: pc || 1, acompanantes: acomp || '', respuestas: resp, mensaje: msg } }, false);
+  if (!r || !r.ok) throw new Error(`${i.nombre}: ${r && r.error}${r && r.error === 'cerrado' ? ' (el RSVP ya cerró)' : ''}`);
+  i.asistencia = asis; i.pases_confirmados = asis === 'si' ? (pc || 1) : 0; i.respuestas = resp;
+  log(`${asis === 'si' ? '🎉 va' : '😢 no va'} · ${i.nombre}${pc > 1 ? ' (2)' : ''}${msg && asis === 'si' ? ' · 💌' : ''}`);
+}
+/* elegir sitio: primero en una mesa con amigos de su sección (o la indicada), en sillas libres contiguas; si alguien le gana, reintenta */
+async function plano(i) { const r = await rpc('rsvp_plano', { p_proyecto: SLUG, p_codigo: i.codigo }, false); if (!r || !r.ok) throw new Error('plano: ' + (r && r.error)); return r; }
+function contiguas(s, n) {
+  const L = s.length, out = [];
+  for (let k = 0; k < L; k++) { const g = []; for (let j = 0; j < n; j++) { const x = (k + j) % L; if (s[x] && !s[x].t) break; g.push(x); } if (g.length === n) out.push(g); }
+  return out;
+}
+async function elegirSitio(i, mesaPreferida, intentos = 4) {
+  for (let t = 0; t < intentos; t++) {
+    const r = await plano(i), n = r.necesitas || 1, ms = r.plano.mesas;
+    const sec = (i.categoria || '').slice(-1), amigos = m => m.sillas.filter(x => x && !x.t && LISTA.some(a => a.categoria === i.categoria && x.n && norm(a.nombre).startsWith(norm(x.n.split(' ')[0])))).length;
+    let opciones = ms.filter(m => contiguas(m.sillas, n).length);
+    if (!opciones.length) { log(`🙈 ${i.nombre}: ya no hay ${n} sitios juntos libres`, true); return null; }
+    let m = mesaPreferida && opciones.find(x => x.nombre === mesaPreferida);
+    if (!m) { opciones.sort((a, b) => amigos(b) - amigos(a) || (azar() - .5)); m = azar() < .8 ? opciones[0] : elegirUno(opciones); }
+    const g = elegirUno(contiguas(m.sillas, n));
+    const e = await rpc('rsvp_elegir_asiento', { p_proyecto: SLUG, p_codigo: i.codigo, p_mesa: m.nombre, p_asientos: g }, false);
+    if (e && e.ok) { i.mesa = m.nombre; log(`🍽️ ${i.nombre} → mesa ${m.nombre} (silla${g.length > 1 ? 's' : ''} ${g.map(x => x + 1).join(' y ')})`); return m.nombre; }
+    if (e && e.error === 'ocupado') { log(`⚡ a ${i.nombre} le ganaron la silla en la mesa ${m.nombre}: elige otra`); continue; }
+    throw new Error(`${i.nombre}: ${e && e.error}`);
+  }
+  return null;
+}
+const pendientes = () => LISTA.filter(i => !i.asistencia);
+async function lista() { if (!LISTA.length) await leerLista(); return LISTA; }
+const ACC = {
+  uno: async () => { await lista(); const i = elegirUno(pendientes()); if (!i) throw new Error('Ya respondieron todos'); await abrir(i); await responder(i, 'si'); await elegirSitio(i); },
+  grupo: async () => {
+    await lista(); const secs = [...new Set(pendientes().map(i => i.categoria))], s = elegirUno(secs); const g = mezclar(pendientes().filter(i => i.categoria === s)).slice(0, 4);
+    if (g.length < 2) throw new Error('No quedan amigos sin responder en una misma sección');
+    log(`👯 Grupo de ${s}: ${g.map(i => i.nombre.split(' ')[0]).join(', ')}`);
+    for (const i of g) { await abrir(i); await responder(i, 'si'); }
+    const r = await plano(g[0]), m = r.plano.mesas.filter(m => m.sillas.filter(x => !x).length >= g.length).sort((a, b) => b.sillas.filter(x => !x).length - a.sillas.filter(x => !x).length)[0];
+    for (const i of g) await elegirSitio(i, m && m.nombre);
+  },
+  pareja: async () => {
+    conSesion(); await lista(); const i = elegirUno(pendientes()); if (!i) throw new Error('Ya respondieron todos');
+    await api(`/rest/v1/invitados?id=eq.${i.id}`, { method: 'PATCH', prefer: 'return=minimal', body: { pases_asignados: 2 } }); i.pases_asignados = 2;
+    log(`💑 El comité le sube a 2 pases a ${i.nombre}`);
+    await abrir(i); await responder(i, 'si', 2, elegirUno(['Valeria Ruiz', 'Diego Castañeda', 'Camila Torres', 'Sebastián Prado'])); await elegirSitio(i);
+  },
+  carrera: async () => {
+    await lista(); const a = pendientes(); if (a.length < 2) throw new Error('Faltan alumnos sin responder');
+    const [x, y] = mezclar(a); await responder(x, 'si'); await responder(y, 'si');
+    const r = await plano(x), m = r.plano.mesas.find(m => m.sillas.some(s => !s)), k = m.sillas.findIndex(s => !s);
+    log(`⚡ ${x.nombre.split(' ')[0]} y ${y.nombre.split(' ')[0]} piden la mesa ${m.nombre}, silla ${k + 1}, al mismo tiempo…`);
+    const [r1, r2] = await Promise.all([x, y].map(i => rpc('rsvp_elegir_asiento', { p_proyecto: SLUG, p_codigo: i.codigo, p_mesa: m.nombre, p_asientos: [k] }, false)));
+    [[x, r1], [y, r2]].forEach(([i, rr]) => log(rr && rr.ok ? `🏆 ${i.nombre} ganó la silla` : `🙃 ${i.nombre}: ${rr && rr.error} (le tocará elegir otra)`));
+    for (const [i, rr] of [[x, r1], [y, r2]]) if (!(rr && rr.ok)) await elegirSitio(i); else i.mesa = m.nombre;
+  },
+  cambia: async () => {
+    await leerLista(); const i = elegirUno(LISTA.filter(i => i.mesa && i.asistencia === 'si')); if (!i) throw new Error('Nadie tiene sitio todavía');
+    const antes = i.mesa; await rpc('rsvp_elegir_asiento', { p_proyecto: SLUG, p_codigo: i.codigo, p_mesa: '', p_asientos: [] }, false);
+    log(`🔄 ${i.nombre} suelta su sitio en la mesa ${antes}`); await elegirSitio(i);
+  },
+  no: async () => { await lista(); const i = elegirUno(LISTA.filter(i => i.asistencia === 'si' && i.mesa)) || elegirUno(pendientes()); if (!i) throw new Error('No hay a quién'); const m = i.mesa; await responder(i, 'no'); if (m) log(`↩️ Su sitio en la mesa ${m} quedó libre`); i.mesa = ''; },
+  abre: async () => { await lista(); for (const i of mezclar(LISTA).slice(0, 5)) { await abrir(i); log('👀 abrió · ' + i.nombre); } }
+};
+$$('[data-r]').forEach(b => b.onclick = () => seguro(async () => { b.disabled = true; try { await ACC[b.dataset.r](); } finally { b.disabled = false; estado(); } }, 'Alumnos'));
+
+/* ola de respuestas con pausa */
+function programa(ev, total, ui) {
+  let t = 0, u = performance.now(), pausa = false, vivo = true, k = 0; ev.sort((a, b) => a.t - b.t);
+  const tick = () => { if (!vivo) return; const a = performance.now(); if (!pausa) t += (a - u) / 1000; u = a;
+    while (k < ev.length && ev[k].t <= t) seguro(ev[k++].f);
+    ui.barra.style.width = Math.min(100, t / total * 100) + '%'; ui.txt.textContent = `${Math.min(Math.round(t), total)} / ${total} s`;
+    if (k >= ev.length && t >= total) { vivo = false; ui.fin(); log(`✓ Listo: ${ev.length} acciones`); setTimeout(estado, 2500); return; } requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  return { pausar: () => (pausa = !pausa), detener: () => { vivo = false; ui.fin(); log(`⏹ Detenido (${k}/${ev.length})`); estado(); } };
+}
+function controles(id, ini) {
+  const b = $('#b-' + id), p = $('#b-' + id + '-p'), x = $('#b-' + id + '-x'); let P = null;
+  const fin = () => { P = null; b.disabled = false; p.disabled = x.disabled = true; p.textContent = '⏸ Pausa'; };
+  b.onclick = () => seguro(async () => { b.disabled = true; P = await ini({ barra: $('#p-' + id), txt: $('#t-' + id), fin }); if (!P) fin(); else p.disabled = x.disabled = false; }, id);
+  p.onclick = () => { if (P) p.textContent = P.pausar() ? '▶ Seguir' : '⏸ Pausa'; }; x.onclick = () => { if (P) P.detener(); };
+}
+const rango = (id, suf) => { const r = $('#r-' + id), o = $('#o-' + id), f = () => o.textContent = r.value + (suf || ''); r.oninput = f; f(); return () => +r.value; };
+const N = rango('n'), S = rango('s', ' s'), SI = rango('si', ' %'), SL = rango('ls', ' s');
+const K_REG = rango('k'), SVC = rango('sv', ' s'), PEND = rango('pe', ' %');
+const instante = () => Math.min(.98, Math.max(.01, (azar() + azar() + azar() + azar()) / 4 * .95 - .08 + .1 * azar()));
+controles('pico', async ui => {
+  await leerLista(); const libres = mezclar(pendientes()).slice(0, N()); if (!libres.length) throw new Error('Ya respondieron todos (usa «Reset»).');
+  log(`▶ Ola: ${libres.length} alumnos en ~${S()} s`);
+  return programa(libres.map(i => { const t = instante() * S(), va = azar() * 100 < SI(); return { t, f: async () => { await abrir(i); await responder(i, va ? 'si' : 'no'); if (va) await elegirSitio(i); } }; }), S(), ui);
+});
+
+/* ------------------------------------------------------------ 3 · recepción */
+async function ingreso(i, n, et) {
+  const r = await rpc('staff_ingreso', { p_proyecto: SLUG, p_codigo: i.codigo, p_pases: n, p_cuando: new Date().toISOString() }, true);
+  if (r && r.ok === false) throw new Error(`${i.nombre}: ${r.error}`); i.ingreso_pases = n;
+  log(`🚪 ${n} · ${i.nombre}${i.mesa ? ' · mesa ' + i.mesa : ' · sin sitio → lounge'}${et ? ' · ' + et : ''}`);
+}
+const porLlegar = () => LISTA.filter(i => i.asistencia === 'si' && !(i.ingreso_pases > 0));
+const pendientesSinLlegar = () => LISTA.filter(i => !i.asistencia && !(i.ingreso_pases > 0));
+const ACC_L = {
+  sig: async () => { conSesion(); await leerLista(); const i = elegirUno(porLlegar().filter(i => i.mesa)) || elegirUno(porLlegar()); if (!i) throw new Error('Ya llegaron todos'); await ingreso(i, i.pases_confirmados || 1); },
+  bus: async () => { conSesion(); await leerLista(); const g = mezclar(porLlegar().filter(i => /^S[ií]/.test((i.respuestas || {}).bus || ''))).slice(0, 15 + Math.floor(azar() * 11)); if (!g.length) throw new Error('No hay alumnos de bus por llegar');
+    log(`🚌 Llega un bus con ${g.length} alumnos`); for (const i of g) { await ingreso(i, i.pases_confirmados || 1, '🚌'); await espera(120); } },
+  sorpresa: async () => { conSesion(); await leerLista(); const i = elegirUno(LISTA.filter(i => i.asistencia === 'no' && !(i.ingreso_pases > 0))); if (!i) throw new Error('Nadie respondió «no»'); await ingreso(i, 1, '😮 dijo que no… ¡pero vino!'); },
+  pendiente: async () => { conSesion(); await leerLista(); const i = elegirUno(pendientesSinLlegar()); if (!i) throw new Error('No quedan alumnos sin responder'); await ingreso(i, i.pases_asignados || 1, '🤷 no había respondido el RSVP'); },
+  sinmesa: async () => { conSesion(); await leerLista(); const i = elegirUno(porLlegar().filter(i => !i.mesa)); if (!i) throw new Error('Todos los confirmados tienen sitio'); await ingreso(i, i.pases_confirmados || 1, '🛋 al comodín'); },
+  reset: async () => { conSesion(); if (!confirm('¿Ingresos a 0 para todos?')) return; const id = await idEvento();
+    await api(`/rest/v1/invitados?proyecto_id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: { ingreso_pases: 0, ingreso_fecha: null, ingreso_marca: null } }); log('↺ Ingresos en 0'); }
+};
+$$('[data-l]').forEach(b => b.onclick = () => seguro(async () => { b.disabled = true; try { await ACC_L[b.dataset.l](); } finally { b.disabled = false; estado(); } }, 'Recepción'));
+/* Llegadas realistas: los buses llegan en 2–3 oleadas y los demás de a pocos (curva con pico); todos hacen COLA y los atienden
+   K registradores, cada uno tarda «Cada registro» segundos ±40 %. Así se ve en la pantalla en vivo la latencia natural de la puerta. */
+controles('lleg', async ui => {
+  conSesion(); await leerLista();
+  const conf = mezclar(porLlegar()), pend = mezclar(pendientesSinLlegar()).slice(0, Math.round(LISTA.length * PEND() / 100));
+  if (!conf.length && !pend.length) throw new Error('No hay alumnos por llegar (usa «Ingresos a 0»)');
+  const SPAN = SL(), K = K_REG(), S0 = SVC(), bus = conf.filter(i => /^S[ií]|ida/i.test((i.respuestas || {}).bus || '')), resto = conf.filter(i => !bus.includes(i)).concat(pend);
+  const olas = Math.min(3, Math.max(1, Math.ceil(bus.length / 25))), llegadas = [];
+  bus.forEach((i, k) => llegadas.push({ i, t: SPAN * (.18 + .55 * (k % olas) / Math.max(1, olas - 1 || 1)) + azar() * 4, et: '🚌' }));
+  resto.forEach(i => llegadas.push({ i, t: instante() * SPAN, et: i.asistencia ? '' : '🤷 sin RSVP' }));
+  llegadas.sort((a, b) => a.t - b.t);
+  log(`▶ Llegadas: ${conf.length} confirmados (${bus.length} en ${olas} bus${olas > 1 ? 'es' : ''}) + ${pend.length} sin RSVP · ${K} registradores · ~${S0} s por registro`);
+  let t = 0, u = performance.now(), pausa = false, vivo = true, k = 0, hechos = 0, maxCola = 0; const cola = [], libres = new Array(K).fill(0);
+  const total = llegadas.length;
+  const tick = () => {
+    if (!vivo) return; const a = performance.now(); if (!pausa) t += (a - u) / 1000; u = a;
+    while (k < llegadas.length && llegadas[k].t <= t) cola.push(llegadas[k++]);
+    for (let r = 0; r < K && cola.length; r++) if (libres[r] <= t && !pausa) {
+      const x = cola.shift(); libres[r] = t + S0 * (.6 + .8 * azar());
+      setTimeout(() => seguro(() => ingreso(x.i, x.i.pases_confirmados || x.i.pases_asignados || 1, [x.et, `reg. ${r + 1}`, cola.length ? `cola ${cola.length}` : ''].filter(Boolean).join(' · '))).then(() => { hechos++; }), (libres[r] - t) * 1000);
+    }
+    maxCola = Math.max(maxCola, cola.length);
+    $('#cola-txt').innerHTML = `<b>Cola: ${cola.length}</b> · registrados ${hechos}/${total}`;
+    ui.barra.style.width = (hechos / total * 100) + '%'; ui.txt.textContent = `${hechos} / ${total}`;
+    if (hechos >= total) { vivo = false; ui.fin(); log(`✓ Llegaron todos · cola máxima: ${maxCola} personas`); estado(); return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  return { pausar: () => (pausa = !pausa), detener: () => { vivo = false; ui.fin(); log(`⏹ Detenido (${hechos}/${total} registrados, ${cola.length} en cola)`); estado(); } };
+});
+
+/* ------------------------------------------------------------ 4 · reset */
+async function resetSuave() {
+  conSesion(); const id = await idEvento(); if (!id) throw new Error('El evento no existe');
+  if (!confirm('¿Borrar TODAS las respuestas, sitios elegidos e ingresos? Los 119 alumnos quedan como recién cargados.')) return;
+  await api(`/rest/v1/invitados?proyecto_id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: {
+    asistencia: null, pases_asignados: 1, pases_confirmados: null, acompanantes: '', respuestas: {}, mensaje: '', respuesta_novios: '', mesa: '',
+    primera_vista: null, ultima_vista: null, vistas: 0, primera_respuesta: null, ultima_modificacion: null, ediciones: 0, ingreso_pases: 0, ingreso_fecha: null, ingreso_marca: null } });
+  const act = await api(`/rest/v1/proyectos?id=eq.${id}&select=tarjeta`);
+  await api(`/rest/v1/proyectos?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: { tarjeta: { ...(act[0].tarjeta || {}), mesas: { ...EV.tarjeta.mesas, orden: {} } } } });
+  const extra = (await leerLista()).filter(i => !ALUMNOS.some(a => norm(a.nombre) === norm(i.nombre)));
+  if (extra.length && confirm(`Hay ${extra.length} invitados que no están en la lista de alumnos (p. ej. creados en pruebas). ¿Borrarlos?`)) await api(`/rest/v1/invitados?id=in.(${extra.map(i => i.id).join(',')})`, { method: 'DELETE' });
+  log('🔄 Reset: respuestas, sitios e ingresos en blanco'); await estado();
+}
+async function resetTotal() {
+  conSesion(); const id = await idEvento(); if (!id) throw new Error('El evento no existe');
+  if (prompt('Se borrará TODO (alumnos, respuestas e historial) y se volverá a cargar la lista. Los links que ya enviaste dejarán de funcionar. Escribe BORRAR para continuar:') !== 'BORRAR') return;
+  await rpc('admin_borrar_todo', { p_proyecto: id, p_confirmacion: 'BORRAR' }, true);
+  const act = await api(`/rest/v1/proyectos?id=eq.${id}&select=tarjeta`);
+  await api(`/rest/v1/proyectos?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: { tarjeta: { ...(act[0].tarjeta || {}), mesas: { ...EV.tarjeta.mesas, orden: {} } } } });
+  LISTA = []; log('💥 Evento vaciado'); await cargarAlumnos();
+}
+$$('[data-x]').forEach(b => b.onclick = () => seguro(async () => { b.disabled = true; try { await ({ total: resetTotal, suave: resetSuave, nada: borrarEvento })[b.dataset.x](); } finally { b.disabled = false; } }, 'Reset'));
+
+/* ------------------------------------------------------------ respaldo (v1.3.5) */
+const NO_COPIAR = ['id', 'proyecto_id', 'nombre_norm', 'actualizado'];
+async function respaldo() {
+  conSesion(); const id = await idEvento(); if (!id) throw new Error('El evento no existe');
+  const [pr, inv, mi] = await Promise.all([api(`/rest/v1/proyectos?id=eq.${id}&select=*`), api(`/rest/v1/invitados?proyecto_id=eq.${id}&select=*&order=id`), api(`/rest/v1/miembros?proyecto_id=eq.${id}&select=email,rol`).catch(() => [])]);
+  let hist = []; try { hist = await api(`/rest/v1/historial?proyecto_id=eq.${id}&select=*&order=creado`); } catch (e) {}
+  return { tipo: 'pyd-respaldo-evento', version: 'v1.3.5', slug: SLUG, creado: new Date().toISOString(), proyecto: pr[0], invitados: inv, miembros: mi, historial: hist };
+}
+function descargar(obj) { return descargarComo(obj, ''); }
+function descargarComo(obj, pref) {
+  const f = new Date(), p = n => String(n).padStart(2, '0'), nom = `${pref ? pref + '_' : ''}${SLUG}_${f.getFullYear()}-${p(f.getMonth() + 1)}-${p(f.getDate())}_${p(f.getHours())}${p(f.getMinutes())}.json`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })); a.download = nom; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); return nom;
+}
+async function bajarRespaldo() { const r = await respaldo(); const n = descargar(r); log(`💾 Respaldo descargado: ${n} · ${r.invitados.length} alumnos, ${(r.proyecto.tarjeta?.mesas?.mesas || []).length} mesas, ${r.historial.length} cambios de historial`); }
+async function restaurar(r) {
+  conSesion();
+  if (!r || r.tipo !== 'pyd-respaldo-evento' || !r.proyecto || !Array.isArray(r.invitados)) throw new Error('El archivo no es un respaldo de evento');
+  if (r.slug !== SLUG) throw new Error(`El respaldo es de «${r.slug}», no de «${SLUG}»`);
+  if (!confirm(`¿Restaurar el respaldo del ${new Date(r.creado).toLocaleString('es-PE')}? Reemplaza configuración, plano y los ${r.invitados.length} alumnos actuales.`)) return;
+  const cfg = {}; ['nombre', 'activo', 'fecha_limite', 'permitir_nuevos', 'pases_max', 'idioma', 'credito', 'pais_tel', 'mensaje_whatsapp', 'plantillas_wa', 'formulario', 'tarjeta', 'url_invitacion', 'url_rsvp']
+    .forEach(k => { if (r.proyecto[k] !== undefined) cfg[k] = r.proyecto[k]; });
+  let id = await idEvento();
+  if (!id) { const n = await api('/rest/v1/proyectos', { method: 'POST', prefer: 'return=representation', body: { slug: SLUG, ...cfg } }); id = PID = n[0].id; }
+  else await api(`/rest/v1/proyectos?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: cfg });
+  if (r.proyecto.reporte_destinatarios != null) await api(`/rest/v1/proyectos?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: { reporte_destinatarios: r.proyecto.reporte_destinatarios } }).catch(() => {});
+  await rpc('admin_borrar_todo', { p_proyecto: id, p_confirmacion: 'BORRAR' }, true);
+  const filas = r.invitados.map(i => { const o = { proyecto_id: id }; Object.keys(i).forEach(k => { if (!NO_COPIAR.includes(k)) o[k] = i[k]; }); return o; });
+  for (let k = 0; k < filas.length; k += 100) await api('/rest/v1/invitados', { method: 'POST', prefer: 'return=minimal', body: filas.slice(k, k + 100) });
+  for (const m of r.miembros || []) await api('/rest/v1/miembros', { method: 'POST', prefer: 'return=minimal', body: { proyecto_id: id, email: m.email, rol: m.rol } }).catch(() => {});
+  LISTA = []; log(`📂 Restaurado: configuración, plano y ${filas.length} alumnos (códigos y links iguales al respaldo)`); await estado();
+}
+async function borrarEvento() {
+  conSesion(); const id = await idEvento(); if (!id) { log('No hay evento que borrar'); return; }
+  if (prompt(`Se borrará el evento «${SLUG}» por completo: configuración, plano, alumnos, respuestas, historial y accesos. Los links dejarán de funcionar.\nAntes se descargará un respaldo. Escribe BORRAR para continuar:`) !== 'BORRAR') return;
+  const n = descargar(await respaldo()); log(`💾 Respaldo previo: ${n}`);
+  await rpc('admin_borrar_todo', { p_proyecto: id, p_confirmacion: 'BORRAR' }, true);
+  await api(`/rest/v1/proyectos?id=eq.${id}`, { method: 'DELETE' });
+  PID = null; LISTA = []; $('#c-est').textContent = 'Evento sin crear'; ['k-si', 'k-sit', 'k-lleg'].forEach(k => { $('#' + k).textContent = 0; });
+  log(`🗑 Evento «${SLUG}» borrado por completo. Para empezar de nuevo: «Aplicar configuración» y «Cargar los 119 alumnos» (o «Restaurar»).`);
+}
+$('[data-b="bajar"]').onclick = () => seguro(bajarRespaldo, 'Respaldo');
+$('[data-b="subir"]').onclick = () => { TOKEN ? $('#f-respaldo').click() : log('⚠ Inicia sesión primero (sección 0).', true); };
+$('#f-respaldo').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) seguro(async () => restaurar(JSON.parse(await f.text())), 'Restaurar'); };
+</script>
+</body>
+</html>
