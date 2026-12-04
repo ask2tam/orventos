@@ -1,0 +1,12 @@
+{
+ "version": 1,
+ "nota": "Música de fondo de la Historia y de su video. Para agregar una pista: copia el .mp3 en esta carpeta (v1/musica/) y agrega una línea aquí. Usa solo música con licencia que permita este uso (p. ej. CC0 o CC BY con su crédito). «defecto»: la que suena cuando el evento no tiene su propia /<evento>/assets/musica.mp3. Archivos a 128 kbps (se descargan al abrir la Historia).",
+ "pistas": [
+  { "id": "superepic", "nombre": "Super Epic · Alexander Nakarada", "archivo": "alexander-nakarada-superepic.mp3", "estilo": "épica, energética",
+    "credito": "«Superepic» de Alexander Nakarada (serpentsoundstudios.com) · CC BY 4.0", "defecto": true },
+  { "id": "caribbean-wedding", "nombre": "Caribbean Wedding · Alexander Nakarada", "archivo": "alexander-nakarada-caribbean-wedding.mp3", "estilo": "romántica, piano, relajada",
+    "credito": "«Caribbean Wedding» de Alexander Nakarada (creatorchords.com) · CC BY 4.0" },
+  { "id": "celebration", "nombre": "Celebration · Alexander Nakarada", "archivo": "alexander-nakarada-celebration.mp3", "estilo": "alegre, celta, festiva",
+    "credito": "«Celebration» de Alexander Nakarada (creatorchords.com) · CC BY 4.0" }
+ ]
+}

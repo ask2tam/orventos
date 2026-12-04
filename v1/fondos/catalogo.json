@@ -1,0 +1,61 @@
+{
+ "version": 2,
+ "tamano": [
+  1200,
+  1600
+ ],
+ "base": "neutro",
+ "nota": "Texturas en blanco neutro: el color se aplica con el filtro (fondos.<k>.filtro / filtro_fuerza).",
+ "imagenes": [
+  {
+   "id": "papel-algodon",
+   "nombre": "Papel de algodón",
+   "grupo": "Papel"
+  },
+  {
+   "id": "papel-prensado",
+   "nombre": "Papel prensado",
+   "grupo": "Papel"
+  },
+  {
+   "id": "papel-fibras",
+   "nombre": "Papel de fibras",
+   "grupo": "Papel"
+  },
+  {
+   "id": "papel-liso",
+   "nombre": "Papel liso",
+   "grupo": "Papel"
+  },
+  {
+   "id": "lino",
+   "nombre": "Lino",
+   "grupo": "Tela"
+  },
+  {
+   "id": "tela-acanalada",
+   "nombre": "Tela acanalada",
+   "grupo": "Tela"
+  },
+  {
+   "id": "marmol",
+   "nombre": "Mármol",
+   "grupo": "Piedra"
+  },
+  {
+   "id": "estuco",
+   "nombre": "Estuco a pincel",
+   "grupo": "Relieve"
+  },
+  {
+   "id": "relieve-botanico",
+   "nombre": "Relieve botánico",
+   "grupo": "Relieve"
+  },
+  {
+   "id": "hojas-esculpidas",
+   "nombre": "Hojas esculpidas",
+   "grupo": "Relieve"
+  }
+ ]
+}

@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1f1b17">
+<title>Recepción · Parte y Detalles</title>
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" href="assets/favicon_icono.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/favicon_icono_180.png">
+<script src="assets/pyd-config.js"></script>
+<script>document.head.insertAdjacentHTML('beforeend', '<style>' + PYD.logoCSS + '</style>');   /* v1.3.3: logo con barrido */</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/buscar.js"></script>
+<style>
+  :root { --fondo:#f4f1ec; --tarjeta:#fff; --tinta:#1f1b17; --suave:#7a7066; --linea:#e7e0d6; --oro:#a3825c; --oro2:#b9966f;
+          --ok:#2f7a45; --okf:#e8f5ec; --mal:#b3402f; --malf:#fbecea; --pend:#a16207; --pendf:#fdf4e2; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100dvh; background: var(--fondo); color: var(--tinta); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+  .ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 14px;
+         border: 1.5px solid var(--linea); background: var(--tarjeta); font-weight: 600; }
+  .btn.p { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+  .btn.o { background: var(--oro2); border-color: var(--oro2); color: #fff; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .btn:focus-visible, .icono:focus-visible, .chip:focus-visible, .fila:focus-visible { outline: 3px solid var(--oro2); outline-offset: 2px; }
+  .icono { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 0; background: transparent; color: #fff; }
+  .campo { width: 100%; min-height: 50px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--linea); background: #fff; font-size: 16px; }
+  .campo:focus { outline: none; border-color: var(--oro2); box-shadow: 0 0 0 3px rgba(185,150,111,.25); }
+  label { display: block; margin: 0 0 6px; font-weight: 600; font-size: 14px; }
+
+  /* acceso */
+  .acceso { min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
+  .acceso form { width: 100%; max-width: 380px; background: #fff; border-radius: 22px; padding: 26px; box-shadow: 0 10px 30px rgba(0,0,0,.08); display: grid; gap: 14px; }
+  .acceso .pyd-logo { justify-self: start; }
+  .marca { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--oro); }
+  .acceso h1 { margin: -6px 0 4px; font-size: 24px; }
+  .msg { min-height: 1.3em; margin: 0; font-size: 14px; color: var(--mal); }
+  .msg.ok { color: var(--ok); }
+
+  /* principal */
+  header.cab { position: sticky; top: 0; z-index: 10; background: var(--tinta); color: #fff; padding: max(10px, env(safe-area-inset-top)) 14px 12px; }
+  .cab-fila { display: flex; align-items: center; gap: 8px; max-width: 760px; margin: 0 auto; }
+  /* v1.3.3: separación entre el logo y el título (como en el panel) */
+  .cab-titulo { border-left: 1px solid rgba(255,255,255,.28); padding-left: 10px; margin-left: 2px; }
+  .cab-titulo { flex: 1; min-width: 0; }
+  .cab-titulo small { display: block; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
+  .cab-titulo b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cab-titulo select { max-width: 100%; background: transparent; border: 0; color: #fff; font-weight: 700; font-size: 17px; padding: 0; }
+  .cab-titulo select option { color: var(--tinta); }
+  .contadores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 760px; margin: 12px auto 0; }
+  .cont { background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 10px; }
+  .cont b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .cont span { font-size: 11.5px; opacity: .75; }
+  .barra-pro { height: 6px; background: rgba(255,255,255,.15); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .barra-pro i { display: block; height: 100%; background: #8fd19e; width: 0; transition: width .4s; }
+  main { max-width: 760px; margin: 0 auto; padding: 14px 14px calc(90px + env(safe-area-inset-bottom)); }
+  .buscar { position: relative; }
+  .buscar .ico { position: absolute; left: 14px; top: 15px; color: var(--suave); }
+  .buscar .campo { padding-left: 44px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 12px 0 10px; padding-bottom: 2px; scrollbar-width: none; }
+  .chip { flex: none; border: 1.5px solid var(--linea); background: #fff; border-radius: 99px; padding: 8px 14px; font-size: 13.5px; font-weight: 600; }
+  .chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+  .lista { display: grid; gap: 8px; }
+  .fila { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; width: 100%; text-align: left; background: #fff; border: 1.5px solid transparent;
+          border-radius: 16px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .fila .n { font-weight: 700; font-size: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .fila .n small { font-weight: 500; color: var(--suave); }
+  .fila .d { grid-column: 1; font-size: 13px; color: var(--suave); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .fila .e { grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: right; }
+  .fila.dentro { border-color: #bfe3c9; background: #fbfefc; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+  .t-si { background: var(--okf); color: var(--ok); } .t-no { background: var(--malf); color: var(--mal); } .t-pend { background: var(--pendf); color: var(--pend); }
+  .t-mesa { background: #f3ece2; color: #6d5434; }
+  .ing { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .ing small { font-size: 13px; font-weight: 600; color: var(--suave); }
+  .vacio { text-align: center; color: var(--suave); padding: 40px 10px; }
+  footer.pie { text-align: center; font-size: 12px; color: var(--suave); padding: 10px 14px 24px; }
+  footer.pie a { color: inherit; }
+  .fab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 9; min-height: 56px; border-radius: 99px; padding: 0 22px;
+         box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+
+  /* ficha y escáner */
+  dialog { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100dvh; }
+  dialog::backdrop { background: rgba(20,16,12,.6); }
+  .hoja { width: min(560px, 100vw); max-height: 92dvh; overflow: auto; background: #fff; border-radius: 24px 24px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+          position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); }
+  @media (min-width: 640px) { .hoja { position: static; transform: none; border-radius: 24px; margin: 6vh auto; } }
+  .hoja h2 { margin: 6px 0 4px; font-size: 24px; line-height: 1.15; }
+  .asa { width: 44px; height: 5px; border-radius: 99px; background: var(--linea); margin: -6px auto 10px; }
+  .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+  .dato { background: var(--fondo); border-radius: 14px; padding: 12px; }
+  .dato b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .dato span { font-size: 12px; color: var(--suave); }
+  .bloque { background: var(--fondo); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: 14px; }
+  .bloque dt { font-size: 12px; color: var(--suave); }
+  .bloque dd { margin: 0 0 8px; font-weight: 600; }
+  .bloque dd:last-child { margin: 0; }
+  .alerta { background: var(--pendf); color: #7a4b05; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; margin-bottom: 10px; }
+  .stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--fondo); border-radius: 16px; padding: 10px 12px; margin-top: 6px; }
+  .stepper button { width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--oro); background: #fff; color: var(--oro); font-size: 28px; line-height: 1; }
+  .stepper output { font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .acc { display: grid; gap: 8px; margin-top: 14px; }
+  .acc2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cam { position: relative; width: min(520px, 100vw); background: #000; border-radius: 0; overflow: hidden; aspect-ratio: 3 / 4; max-height: 80dvh; margin: auto; }
+  @media (min-width: 640px) { .cam { border-radius: 24px; margin-top: 6vh; } }
+  .cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cam .marco { position: absolute; inset: 18%; border: 3px solid rgba(255,255,255,.85); border-radius: 22px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
+  .cam p { position: absolute; left: 0; right: 0; bottom: 70px; margin: 0; text-align: center; color: #fff; font-weight: 600; text-shadow: 0 1px 4px #000; }
+  .cam .cerrar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); }
+  .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; background: var(--tinta); color: #fff;
+           padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: 92vw; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+  .toast.mal { background: var(--mal); }
+  .estado { display: flex; align-items: center; gap: 8px; max-width: 760px; margin: 10px auto 0; font-size: 12.5px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.06); }
+  .estado i { width: 8px; height: 8px; border-radius: 50%; background: #8fd19e; flex: none; }
+  .estado.aviso { background: #fdf4e2; color: #7a4b05; } .estado.aviso i { background: #d08a12; }
+  .estado .enl { background: none; border: 0; padding: 0; font-weight: 700; text-decoration: underline; color: inherit; }
+  .fila .mot { grid-column: 1; font-size: 12.5px; color: #4a4038; background: #f6f1ea; border-radius: 8px; padding: 3px 8px; justify-self: start; }
+  .fila mark, .mot mark { background: #fbe7b5; color: inherit; border-radius: 3px; padding: 0 1px; }
+  .nota { margin: 0 2px 4px; font-size: 12.5px; color: var(--suave); }
+  @media (prefers-reduced-motion: reduce) { .barra-pro i { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg-ficha" aria-label="Ficha del invitado"></dialog>
+<dialog id="dlg-cam" aria-label="Escanear código QR"></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+'use strict';
+/* =====================================================================================
+   RECEPCIÓN · v1
+   · Funciona con señal intermitente: la lista se guarda en el celular, los ingresos sin señal quedan en cola
+     y se envían solos (con la hora real del registro) cuando vuelve la conexión.
+   · La página abre sin señal gracias a sw-recepcion.js (solo controla staff.html).
+   · Al cerrar sesión se borran la lista guardada y la cola de este celular.
+   ===================================================================================== */
+const P = window.PYD;
+const sb = window.supabase.createClient(P.SUPABASE_URL, P.SUPABASE_ANON);
+const B = window.PYD_BUSCAR;
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const hora = iso => iso ? new Date(iso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) : '';
+const ICO = {
+  scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  sync: '<path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>'
+};
+const ico = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
+const S = { proyectos: [], slug: P.slug, lista: [], preguntas: [], filtro: 'todos', q: '', timer: 0, abierto: null,
+            modo: '', enLinea: navigator.onLine, sync: 0, enviando: false };
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw-recepcion.js', { scope: './staff.html' }).catch(() => {});
+
+let toastT;
+function toast(t, mal = false) { const e = $('#toast'); e.textContent = t; e.className = 'toast' + (mal ? ' mal' : ''); e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 3600); }
+
+/* ===================================================================== memoria del celular */
+const CLAVE = 'pyd.recepcion', VIGENCIA = 4 * 86400e3;
+const vacia = () => ({ v: 1, email: '', perfil: null, listas: {}, cola: {} });
+function leerMemoria() {
+  try { const m = JSON.parse(localStorage.getItem(CLAVE) || 'null'); if (!m || m.v !== 1) return vacia();
+    for (const k in m.listas) if (Date.now() - (m.listas[k].ts || 0) > VIGENCIA && !Object.keys(m.cola[k] || {}).length) delete m.listas[k];
+    return m; } catch { return vacia(); }
+}
+let M = leerMemoria();
+function guardarMemoria() { try { localStorage.setItem(CLAVE, JSON.stringify(M)); } catch {} }
+const pendientes = (slug = null) => Object.entries(M.cola).reduce((n, [k, c]) => n + (slug && k !== slug ? 0 : Object.keys(c).length), 0);
+function guardarLista() { M.listas[S.slug] = { nombre: S.proyectos.find(p => p.slug === S.slug)?.nombre || S.slug, invitados: S.lista, preguntas: S.preguntas, mesas: S.mesas || null, ts: S.sync || Date.now() }; guardarMemoria(); }
+function aplicarCola() {
+  const c = M.cola[S.slug] || {};
+  for (const [cod, e] of Object.entries(c)) { const g = S.lista.find(x => x.codigo === cod); if (g) { g.ingresoPases = e.pases; g.ingresoFecha = e.pases ? e.cuando : null; } }
+}
+
+/* ===================================================================== red: tiempo máximo y detección de "sin señal" */
+const esRed = e => !navigator.onLine || !e || /fetch|network|load failed|timeout|tiempo|abort|offline/i.test(e.message || String(e));
+async function rpc(fn, args, ms = 9000) {
+  let t; const reloj = new Promise(ok => { t = setTimeout(() => ok({ data: null, error: new Error('timeout') }), ms); });
+  try { const r = await Promise.race([sb.rpc(fn, args), reloj]); return r; }
+  catch (e) { return { data: null, error: e }; }
+  finally { clearTimeout(t); }
+}
+function marcarRed(si) { if (S.enLinea !== si) { S.enLinea = si; estado(); } }
+
+/* ===================================================================== acceso */
+function pantallaLogin(msg = '') {
+  S.modo = ''; clearInterval(S.timer);
+  const n = pendientes();
+  $('#app').innerHTML = `<main class="acceso"><form id="f-login" novalidate>
+    ${P.logoHTML(44)}
+    <p class="marca">Modo recepción</p><h1>Registro de ingreso</h1>
+    ${n ? `<p class="alerta" style="margin:0">Hay <b>${n}</b> ${n === 1 ? 'ingreso guardado' : 'ingresos guardados'} en este celular. Se enviarán al ingresar.</p>` : ''}
+    <div><label for="l-email">Correo</label><input id="l-email" class="campo" type="email" autocomplete="email" value="${esc(M.email)}" required></div>
+    <div><label for="l-pass">Contraseña</label><input id="l-pass" class="campo" type="password" autocomplete="current-password" required></div>
+    <p class="msg" id="l-msg" role="status">${esc(msg)}</p>
+    <button class="btn p">Ingresar</button>
+    ${M.perfil && Object.keys(M.listas).length ? '<button type="button" class="btn" id="l-sin">Usar la lista guardada (sin conexión)</button>' : ''}
+    <a href="${esc(P.PANEL_URL)}" style="font-size:13px;color:var(--suave);text-align:center">¿Olvidaste tu contraseña? Restablécela desde el panel</a>
+  </form></main>`;
+  $('#l-sin')?.addEventListener('click', modoSinSesion);
+  $('#f-login').addEventListener('submit', async e => {
+    e.preventDefault(); const m = $('#l-msg'); m.className = 'msg'; m.textContent = 'Ingresando…';
+    if (!navigator.onLine) { m.textContent = 'Sin conexión. Inténtalo cuando vuelva la señal.'; return; }
+    const { error } = await sb.auth.signInWithPassword({ email: $('#l-email').value.trim(), password: $('#l-pass').value });
+    if (error) m.textContent = esRed(error) ? 'Sin conexión. Inténtalo cuando vuelva la señal.' : 'Correo o contraseña incorrectos.';
+  });
+}
+let entrando = false;
+async function entrar(email) {
+  if (entrando || (S.modo === 'sesion' && document.getElementById('lista'))) return; entrando = true;
+  try { await entrar2(email); } finally { entrando = false; }
+}
+async function entrar2(email) {
+  const { data, error } = await rpc('mi_perfil');
+  if (error || !data) {
+    if (esRed(error) && M.perfil && (!email || M.email === email)) { S.modo = 'sesion'; return iniciar(M.perfil.proyectos, true); }
+    return pantallaLogin(esRed(error) ? 'Sin conexión y sin una lista guardada en este celular.' : 'No se pudo verificar tu acceso.');
+  }
+  const prs = (data.proyectos || []).filter(p => p.rol === 'staff' || p.rol === 'admin');
+  localStorage.setItem('pyd.staff', JSON.stringify({ proyectos: (data.proyectos || []).filter(p => p.rol === 'staff').map(p => p.slug) }));
+  if (!prs.length) {
+    $('#app').innerHTML = `<main class="acceso"><form><p class="marca">Modo recepción</p><h1>Sin acceso de recepción</h1>
+      <p style="margin:0;color:var(--suave)">Tu usuario no tiene el rol <b>staff</b> en ningún evento.${(data.proyectos || []).length ? ' Puedes gestionar tus invitados desde el panel.' : ''}</p>
+      <a class="btn" href="${esc(P.PANEL_URL)}">Ir al panel</a><button type="button" class="btn" id="salir">Cerrar sesión</button></form></main>`;
+    $('#salir').onclick = salir; return;
+  }
+  /* otra cuenta en este celular: lo guardado de eventos sin permiso se descarta */
+  if (M.email && data.email && M.email !== data.email) { const n = pendientes(); M = vacia(); if (n) toast(`Se descartaron ${n} ingresos guardados por otra cuenta.`, true); }
+  for (const k of Object.keys(M.listas)) if (!prs.some(p => p.slug === k)) delete M.listas[k];
+  for (const k of Object.keys(M.cola)) if (!prs.some(p => p.slug === k)) delete M.cola[k];
+  M.email = data.email || email || M.email; M.perfil = { proyectos: prs.map(p => ({ slug: p.slug, nombre: p.nombre, rol: p.rol })) }; guardarMemoria();
+  S.modo = 'sesion'; marcarRed(true);
+  iniciar(M.perfil.proyectos, false);
+}
+/* Sin sesión y sin señal: se trabaja con la lista guardada; los ingresos quedan en cola hasta volver a ingresar */
+function modoSinSesion() {
+  if (!M.perfil) return pantallaLogin();
+  S.modo = 'sinSesion'; S.enLinea = navigator.onLine;
+  iniciar(M.perfil.proyectos, true);
+}
+function iniciar(prs, soloMemoria) {
+  S.proyectos = prs;
+  if (!prs.some(p => p.slug === S.slug)) S.slug = prs.length === 1 ? prs[0].slug : (prs.find(p => p.slug === localStorage.getItem('pyd.staff.ultimo')) || prs.find(p => M.listas[p.slug]) || prs[0]).slug;
+  localStorage.setItem('pyd.staff.ultimo', S.slug);
+  layout(); desdeMemoria();
+  const to = (new URLSearchParams(location.search).get('to') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const abrirTo = () => { if (to && S.lista.length) { history.replaceState(null, '', '?p=' + S.slug); abrirFicha(to); } };
+  clearInterval(S.timer);
+  if (soloMemoria && S.modo !== 'sesion') { abrirTo(); return; }
+  cargar().then(abrirTo);
+  S.timer = setInterval(() => { if (!document.hidden) cargar(); }, 20000);
+}
+async function salir() {
+  const n = pendientes();
+  if (n && !confirm(`Hay ${n} ${n === 1 ? 'ingreso que no se ha enviado' : 'ingresos que no se han enviado'}. Si cierras sesión se perderán. ¿Cerrar igual?`)) return;
+  M = vacia(); localStorage.removeItem(CLAVE); localStorage.removeItem('pyd.staff'); clearInterval(S.timer); S.modo = '';
+  await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+  pantallaLogin();
+}
+
+/* ===================================================================== vista */
+function layout() {
+  const p = S.proyectos.find(x => x.slug === S.slug);
+  $('#app').innerHTML = `
+  <header class="cab">
+    <div class="cab-fila">
+      ${P.logoHTML(32, 'logo-cab', true)}
+      <div class="cab-titulo"><small>Recepción</small>${S.proyectos.length > 1
+        ? `<select id="sel-p" aria-label="Evento">${S.proyectos.map(x => `<option value="${esc(x.slug)}" ${x.slug === S.slug ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select>`
+        : `<b>${esc(p ? p.nombre : S.slug)}</b>`}</div>
+      <button class="icono" id="b-mesas" aria-label="Plano de mesas" title="Plano de mesas (solo lectura)">${P.iconoPlano(22)}</button>
+      <a class="icono" id="b-vivo" aria-label="Pantalla en vivo" title="Pantalla en vivo (se abre aparte, para el televisor)" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M8 2.5l4 3.5 4-3.5M7 22h10"/><circle cx="17.5" cy="9.5" r="1.3" fill="#ef4444" stroke="none"/></svg></a>
+      <button class="icono" id="b-sync" aria-label="Actualizar" title="Actualizar">${ico('sync')}</button>
+      <button class="icono" id="b-salir" aria-label="Cerrar sesión" title="Cerrar sesión">${ico('out')}</button>
+    </div>
+    <div class="contadores" id="conts"></div>
+    <div class="estado" id="estado" role="status" aria-live="polite"></div>
+  </header>
+  <main>
+    <div class="buscar">${ico('search')}<input id="q" class="campo" type="search" placeholder="Nombre, código, mesa, alergias…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar invitado"></div>
+    <div class="chips" role="group" aria-label="Filtrar">
+      ${[['todos', 'Todos'], ['por', 'Por ingresar'], ['dentro', 'Ingresaron'], ['pend', 'Sin confirmar'], ['no', 'No asistirán']]
+        .map(([k, t]) => `<button class="chip" data-f="${k}" aria-pressed="${S.filtro === k}">${t}</button>`).join('')}
+    </div>
+    <div class="lista" id="lista" aria-live="polite"></div>
+  </main>
+  <div id="pie-staff" style="padding-bottom:70px"></div>
+  <button class="btn o fab" id="b-scan">${ico('scan')} Escanear QR</button>`;
+  P.credito({ modo: 'final', contenedor: $('#pie-staff') });
+  $('#q').addEventListener('input', e => { S.q = e.target.value; pintar(); });
+  $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { const r = buscar(); if (r.length === 1 || (r.length && r[0].puntaje >= 400)) abrirFicha(r[0].item.codigo); } });
+  document.querySelectorAll('.chip').forEach(b => b.onclick = () => { S.filtro = b.dataset.f; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); pintar(); });
+  $('#b-sync').onclick = () => S.modo === 'sesion' ? cargar(true) : pantallaLogin();
+  $('#b-salir').onclick = salir;
+  $('#b-scan').onclick = escanear;
+  /* v1.3: plano de mesas en solo lectura («¿dónde se sienta…?» y quién ya llegó, asiento por asiento). Sin el SQL de v1.3 igual
+     funciona: arma las mesas con la columna Mesa de cada invitado (sin el orden de los asientos). */
+  const conMesas = abrir => { if (window.PYD_MESAS) return abrir(); const sc = document.createElement('script'); sc.src = P.ruta('mesas'); sc.onload = abrir; sc.onerror = () => toast('No se pudo abrir el plano (sin conexión).', true); document.head.appendChild(sc); };
+  const proyPlano = () => ({ nombre: S.proyectos.find(p => p.slug === S.slug)?.nombre || S.slug, tarjeta: { mesas: S.mesas } });
+  $('#b-mesas').onclick = () => conMesas(() => PYD_MESAS.abrir({ proyecto: proyPlano(), invitados: S.lista, soloLectura: true }));
+  /* v1.3.1 · Pantalla de llegadas en vivo (para un televisor o proyector en la entrada/salón): el plano con ✓ a medida que llegan y la
+     lista de las últimas llegadas. Los ingresos de TODOS los celulares de recepción se leen de nuevo cada 5 s (mientras está abierta). */
+  /* v1.3.6 · La pantalla en vivo es una página aparte (envivo.html): se abre en otra pestaña o en el televisor, sin poder cambiar nada.
+     Este navegador ya tiene la sesión de recepción, así que funciona aunque el evento no la haya hecho pública. */
+  const enlaceVivo = () => { const a = $('#b-vivo'); if (a) a.href = P.ruta('envivo.html') + '?p=' + encodeURIComponent(S.slug); };
+  enlaceVivo();
+  $('#sel-p')?.addEventListener('change', e => { S.slug = e.target.value; localStorage.setItem('pyd.staff.ultimo', S.slug); history.replaceState(null, '', '?p=' + S.slug); S.lista = []; desdeMemoria(); if (S.modo === 'sesion') cargar(); });
+  $('#lista').addEventListener('click', e => { const f = e.target.closest('[data-cod]'); if (f) abrirFicha(f.dataset.cod); });
+  $('#estado').addEventListener('click', e => { if (e.target.closest('[data-login]')) pantallaLogin(); });
+}
+function desdeMemoria() {
+  const L = M.listas[S.slug];
+  if (L) { S.lista = L.invitados || []; S.preguntas = L.preguntas || []; S.mesas = L.mesas || null; S.sync = L.ts || 0; aplicarCola(); }
+  pintar(); estado();
+}
+function estado() {
+  const e = $('#estado'); if (!e) return;
+  const n = pendientes(S.slug), cuando = S.sync ? hora(new Date(S.sync).toISOString()) : '';
+  const viejo = S.sync && Date.now() - S.sync > 12 * 3600e3 ? ` del ${new Date(S.sync).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' })}` : '';
+  let tx, cls;
+  if (S.modo === 'sinSesion') { tx = `Sin sesión · datos de las ${cuando}${viejo}${n ? ` · ${n} por enviar` : ''} · <button type="button" data-login class="enl">Iniciar sesión</button>`; cls = 'aviso'; }
+  else if (!S.enLinea) { tx = `Sin conexión · datos de las ${cuando || '—'}${viejo}${n ? ` · <b>${n}</b> ${n === 1 ? 'ingreso por enviar' : 'ingresos por enviar'}` : ''}`; cls = 'aviso'; }
+  else if (n) { tx = `Enviando ${n} ${n === 1 ? 'ingreso guardado' : 'ingresos guardados'}…`; cls = 'aviso'; }
+  else { tx = `En línea${cuando ? ' · actualizado ' + cuando : ''}`; cls = 'ok'; }
+  e.className = 'estado ' + cls; e.innerHTML = `<i></i><span>${tx}</span>`;
+}
+
+async function cargar(manual = false) {
+  if (S.modo !== 'sesion') return;
+  await enviarCola();
+  const slug = S.slug, { data, error } = await rpc('staff_lista', { p_proyecto: slug });
+  if (slug !== S.slug) return;
+  if (error || !data?.ok) {
+    if (esRed(error)) { marcarRed(false); if (manual) toast('Sin conexión: sigues trabajando con la lista guardada.', true); return; }
+    toast(data?.error === 'no_autorizado' ? 'Sin permiso de recepción en este evento.' : 'No se pudo cargar la lista.', true); return;
+  }
+  marcarRed(true);
+  S.lista = data.invitados || []; S.preguntas = data.proyecto?.preguntas || []; S.mesas = data.mesas || null; S.sync = Date.now();   // mesas: plano (v1.3, si el SQL está al día)
+  aplicarCola(); guardarLista(); pintar(); estado();
+  if (S.abierto) pintarFicha();
+  if (manual) toast('Lista actualizada');
+}
+/* Envía los ingresos guardados. Se detiene al primer problema de red; lo demás queda en cola. */
+async function enviarCola() {
+  if (S.enviando || S.modo !== 'sesion' || !pendientes()) return true;
+  S.enviando = true; estado();
+  try {
+    for (const slug of Object.keys(M.cola)) {
+      for (const [cod, e] of Object.entries(M.cola[slug])) {
+        const { data, error } = await rpc('staff_ingreso', { p_proyecto: slug, p_codigo: cod, p_pases: e.pases, p_cuando: e.cuando });
+        if (error) { if (esRed(error)) { marcarRed(false); return false; } toast('No se pudo enviar un ingreso: ' + (error.message || ''), true); return false; }
+        if (M.cola[slug][cod] === e || M.cola[slug][cod]?.cuando === e.cuando) delete M.cola[slug][cod];
+        if (!Object.keys(M.cola[slug]).length) delete M.cola[slug];
+        guardarMemoria(); marcarRed(true);
+        const g = slug === S.slug ? S.lista.find(x => x.codigo === cod) : null;
+        if (!data?.ok) { toast(data?.error === 'no_encontrado' ? `El código ${cod} ya no existe: se descartó su ingreso.` : 'Un ingreso no se pudo registrar (sin permiso).', true); continue; }
+        if (g && !M.cola[slug]?.[cod]) { g.ingresoPases = data.ingresoPases; g.ingresoFecha = data.ingresoFecha; }
+        if (data.aplicado === false && g) toast(`${g.nombre}: otro celular registró su ingreso después; se mantuvo ese registro.`);
+      }
+    }
+    return true;
+  } finally { S.enviando = false; if (S.lista.length) { guardarLista(); pintar(); } estado(); }
+}
+
+const confirmados = g => g.asistencia === 'si' ? (g.pasesConfirmados || g.pases) : 0;
+function valorResp(pq, v) { return Array.isArray(v) ? v.join(', ') : pq.tipo === 'sino' ? (v === 'si' ? 'Sí' : 'No') : v; }
+const campos = g => [
+  { k: 'nombre', texto: g.nombre, tipo: 'nombre', peso: 1 }, { k: 'tratamiento', texto: g.tratamiento, peso: .6 },
+  { k: 'codigo', texto: g.codigo, tipo: 'codigo' }, { k: 'mesa', etiqueta: 'Mesa', texto: g.mesa, tipo: 'mesa' },
+  { k: 'acompanantes', etiqueta: 'Acompañantes', texto: g.acompanantes, tipo: 'nombre', peso: .7 },
+  { k: 'categoria', etiqueta: 'Categoría', texto: g.categoria, peso: .6 },
+  ...S.preguntas.filter(pq => (g.respuestas || {})[pq.id] != null).map(pq => ({ k: 'r_' + pq.id, etiqueta: pq.etiqueta, alias: pq.etiqueta, texto: valorResp(pq, g.respuestas[pq.id]), peso: .5 }))
+];
+const pasaFiltro = g => S.filtro === 'por' ? g.asistencia === 'si' && g.ingresoPases < confirmados(g) : S.filtro === 'dentro' ? g.ingresoPases > 0
+  : S.filtro === 'pend' ? !g.asistencia : S.filtro === 'no' ? g.asistencia === 'no' : true;
+let parcial = false;
+function buscar() { const r = B.buscar(S.lista.filter(pasaFiltro), S.q, campos); parcial = r.parcial; return r.resultados; }
+function etiqueta(g) {
+  return g.asistencia === 'si' ? '<span class="tag t-si">Confirmado</span>' : g.asistencia === 'no' ? '<span class="tag t-no">No asistirá</span>' : '<span class="tag t-pend">Sin confirmar</span>';
+}
+function pintar() {
+  if (!$('#lista')) return;
+  const bv = $('#b-vivo'); if (bv) bv.href = P.ruta('envivo.html') + '?p=' + encodeURIComponent(S.slug);   // v1.3.6: siempre visibles (aunque aún no haya mesas)
+  const L = S.lista, conf = L.reduce((s, g) => s + confirmados(g), 0), dentro = L.reduce((s, g) => s + (g.ingresoPases || 0), 0);
+  const fam = L.filter(g => g.ingresoPases > 0).length;
+  $('#conts').innerHTML = `
+    <div class="cont"><b>${dentro}</b><span>pases ingresaron</span><div class="barra-pro"><i style="width:${conf ? Math.min(100, dentro / conf * 100) : 0}%"></i></div></div>
+    <div class="cont"><b>${conf}</b><span>pases confirmados</span></div>
+    <div class="cont"><b>${fam}<small style="font-size:13px;opacity:.7">/${L.filter(g => g.asistencia === 'si').length}</small></b><span>invitaciones</span></div>`;
+  const v = buscar(), cola = M.cola[S.slug] || {};
+  $('#lista').innerHTML = (parcial && v.length ? '<p class="nota">Sin coincidencia exacta: se muestran los más parecidos.</p>' : '') + (v.length ? v.slice(0, 200).map(({ item: g, motivo }) => {
+    const c = confirmados(g), dentro = g.ingresoPases > 0, enCola = !!cola[g.codigo];
+    return `<button class="fila ${dentro ? 'dentro' : ''}" data-cod="${esc(g.codigo)}">
+      <span class="n">${g.tratamiento && !norm(g.nombre).startsWith(norm(g.tratamiento)) ? `<small>${esc(g.tratamiento)} </small>` : ''}${B.resaltar(g.nombre, S.q)}</span>
+      <span class="d">${etiqueta(g)}${g.mesa ? `<span class="tag t-mesa">Mesa ${esc(g.mesa)}</span>` : ''}<span>${c ? c + ' de ' + g.pases : g.pases} ${g.pases === 1 ? 'pase' : 'pases'}</span><span>· ${esc(g.codigo)}</span></span>
+      ${motivo ? `<span class="mot">${esc(motivo.etiqueta)}: ${B.resaltar(motivo.texto, S.q)}</span>` : ''}
+      <span class="e"><span class="ing">${g.ingresoPases}<small>/${c || g.pases}</small></span><br><small style="color:var(--suave);font-size:12px">${enCola ? '⏳ por enviar' : dentro ? hora(g.ingresoFecha) : 'ingresaron'}</small></span>
+    </button>`;
+  }).join('') + (v.length > 200 ? `<p class="vacio">Mostrando 200 de ${v.length}. Afina la búsqueda.</p>` : '')
+    : `<p class="vacio">${S.lista.length ? 'Ningún invitado coincide.' : S.modo === 'sesion' && S.enLinea ? 'Cargando invitados…' : 'No hay una lista guardada para este evento.'}</p>`);
+}
+
+/* ===================================================================== ficha */
+const dlgF = $('#dlg-ficha');
+dlgF.addEventListener('click', e => { if (e.target === dlgF) dlgF.close(); });
+dlgF.addEventListener('close', () => { S.abierto = null; });
+let nIngreso = 0;
+function abrirFicha(cod) {
+  const g = S.lista.find(x => x.codigo === cod);
+  if (!g) { toast(`No hay ningún invitado con el código ${cod} en este evento.`, true); return; }
+  S.abierto = cod; nIngreso = g.ingresoPases || confirmados(g) || 0;
+  pintarFicha(); if (!dlgF.open) dlgF.showModal();
+}
+/* v1.3.2 · Llegadas de último momento: quien no tiene lugar en el plano (sin mesa) va al espacio «comodín» que marcaron los novios
+   (p. ej. una mesa lounge). Si tiene mesa aunque haya dicho que no, su lugar sigue reservado (en el plano se ve con borde rojo). */
+function lugarComodin(g) {
+  const zonas = (S.mesas && Array.isArray(S.mesas.zonas)) ? S.mesas.zonas : [], cm = zonas.find(z => z && z.comodin);
+  if (g.mesa) return g.asistencia === 'no' ? ` Conserva su lugar en la <b>Mesa ${esc(g.mesa)}</b>.` : '';
+  return cm ? ` Sin lugar en el plano: ubícalo en <b>${esc(cm.nombre)}</b> (espacio comodín).` : (g.asistencia === 'si' ? ' No tiene mesa asignada.' : '');
+}
+function pintarFicha() {
+  const g = S.lista.find(x => x.codigo === S.abierto); if (!g) return;
+  const c = confirmados(g), resp = g.respuestas || {}, enCola = (M.cola[S.slug] || {})[g.codigo];
+  const filas = S.preguntas.filter(pq => resp[pq.id] != null).map(pq => `<dt>${esc(pq.etiqueta)}</dt><dd>${esc(valorResp(pq, resp[pq.id]))}</dd>`).join('');
+  dlgF.innerHTML = `<div class="hoja">
+    <div class="asa" aria-hidden="true"></div>
+    ${etiqueta(g)}
+    <h2>${g.tratamiento && !norm(g.nombre).startsWith(norm(g.tratamiento)) ? esc(g.tratamiento) + ' ' : ''}${esc(g.nombre)}</h2>
+    <div style="color:var(--suave);font-size:13px">Código ${esc(g.codigo)}${g.categoria ? ` · ${esc(g.categoria)}` : ''}</div>
+    <div class="datos">
+      <div class="dato"><b>${c}<small style="font-size:15px;color:var(--suave)"> / ${g.pases}</small></b><span>Pases confirmados / asignados</span></div>
+      <div class="dato"><b>${esc(g.mesa || '—')}</b><span>Mesa</span></div>
+    </div>
+    ${g.asistencia !== 'si' ? `<div class="alerta">${g.asistencia === 'no' ? 'Este invitado indicó que <b>no asistirá</b>.' : 'Este invitado <b>no confirmó</b> su asistencia.'} Puedes registrar su ingreso igualmente.${lugarComodin(g)}</div>` : lugarComodin(g) ? `<div class="alerta">${lugarComodin(g)}</div>` : ''}
+    ${g.acompanantes || filas ? `<dl class="bloque">${g.acompanantes ? `<dt>Acompañantes</dt><dd>${esc(g.acompanantes)}</dd>` : ''}${filas}</dl>` : ''}
+    <div class="stepper">
+      <button type="button" id="menos" aria-label="Uno menos">−</button>
+      <div style="text-align:center"><output id="n" aria-live="polite">${nIngreso}</output><div style="font-size:12px;color:var(--suave)">ingresan de ${g.pases}</div></div>
+      <button type="button" id="mas" aria-label="Uno más">+</button>
+    </div>
+    <p style="margin:8px 2px 0;font-size:12.5px;color:var(--suave)">${g.ingresoPases ? `Registrado: ${g.ingresoPases} a las ${hora(g.ingresoFecha)}${enCola ? ' · pendiente de enviar' : ''}` : enCola ? 'Anulado · pendiente de enviar' : 'Aún no registra ingreso.'}</p>
+    <div class="acc">
+      <button class="btn o" id="guardar">${ico('check')} Registrar ingreso</button>
+      <div class="acc2"><button class="btn" id="cerrar">Cerrar</button>${g.ingresoPases ? '<button class="btn" id="anular" style="color:var(--mal)">Anular ingreso</button>' : `<button class="btn" id="todos">Ingresan ${c || g.pases}</button>`}</div>
+    </div></div>`;
+  const out = dlgF.querySelector('#n');
+  dlgF.querySelector('#menos').onclick = () => { nIngreso = Math.max(0, nIngreso - 1); out.textContent = nIngreso; };
+  dlgF.querySelector('#mas').onclick = () => { nIngreso = Math.min(g.pases, nIngreso + 1); out.textContent = nIngreso; };
+  dlgF.querySelector('#cerrar').onclick = () => dlgF.close();
+  dlgF.querySelector('#guardar').onclick = () => registrar(g, nIngreso);
+  dlgF.querySelector('#todos')?.addEventListener('click', () => registrar(g, c || g.pases));
+  dlgF.querySelector('#anular')?.addEventListener('click', () => registrar(g, 0));
+}
+/* El ingreso se aplica al instante en el celular y se envía; sin señal queda en cola con la hora real */
+async function registrar(g, n) {
+  const cuando = new Date().toISOString();
+  g.ingresoPases = n; g.ingresoFecha = n ? cuando : null;
+  (M.cola[S.slug] ||= {})[g.codigo] = { pases: n, cuando };
+  guardarLista();
+  dlgF.close(); $('#q').value = ''; S.q = ''; pintar();
+  toast(n ? `Ingreso registrado: ${g.nombre} · ${n} ${n === 1 ? 'persona' : 'personas'}` : `Ingreso anulado: ${g.nombre}`);
+  if (S.modo !== 'sesion') { estado(); return; }
+  const ok = await enviarCola();
+  if (!ok && pendientes(S.slug)) toast('Sin señal: el ingreso quedó guardado y se enviará solo al volver la conexión.');
+}
+
+/* ===================================================================== escáner QR */
+const dlgC = $('#dlg-cam');
+let stream = null, buscando = false;
+function cargarJsQR() {
+  if (window.jsQR) return Promise.resolve();
+  return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+}
+function codigoDe(txt) {
+  try { const u = new URL(txt); const t = u.searchParams.get('to'); if (t) return t.toUpperCase().replace(/[^A-Z0-9]/g, ''); } catch {}
+  const m = String(txt).toUpperCase().match(/^[A-Z0-9]{4,8}$/); return m ? m[0] : '';
+}
+function detenerCam() { buscando = false; stream?.getTracks().forEach(t => t.stop()); stream = null; if (dlgC.open) dlgC.close(); }
+dlgC.addEventListener('close', () => { buscando = false; stream?.getTracks().forEach(t => t.stop()); stream = null; });
+async function escanear() {
+  dlgC.innerHTML = `<div class="cam"><video playsinline muted></video><div class="marco"></div><p id="cam-msg">Apunta al código QR de la tarjeta</p>
+    <button class="btn cerrar" id="cam-x">Cancelar</button></div>`;
+  dlgC.querySelector('#cam-x').onclick = detenerCam;
+  dlgC.showModal();
+  const video = dlgC.querySelector('video');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    video.srcObject = stream; await video.play();
+  } catch (e) { dlgC.querySelector('#cam-msg').textContent = 'No se pudo usar la cámara. Revisa los permisos o busca por nombre.'; return; }
+  let detector = null;
+  if ('BarcodeDetector' in window) { try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch {} }
+  if (!detector) { try { await cargarJsQR(); } catch { dlgC.querySelector('#cam-msg').textContent = 'Este navegador no puede leer QR. Busca por nombre.'; return; } }
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d', { willReadFrequently: true });
+  buscando = true;
+  const ciclo = async () => {
+    if (!buscando || video.readyState < 2) { if (buscando) requestAnimationFrame(ciclo); return; }
+    let txt = '';
+    try {
+      if (detector) { const r = await detector.detect(video); txt = r[0]?.rawValue || ''; }
+      else { const w = 480, h = Math.round(video.videoHeight / video.videoWidth * w) || 480; cv.width = w; cv.height = h; ctx.drawImage(video, 0, 0, w, h);
+             const r = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' }); txt = r?.data || ''; }
+    } catch {}
+    const cod = txt && codigoDe(txt);
+    if (cod) { navigator.vibrate?.(60); detenerCam(); abrirFicha(cod); return; }
+    if (txt) dlgC.querySelector('#cam-msg').textContent = 'Ese QR no es de una invitación.';
+    setTimeout(() => requestAnimationFrame(ciclo), detector ? 120 : 200);
+  };
+  requestAnimationFrame(ciclo);
+}
+
+/* ===================================================================== arranque */
+window.addEventListener('online', () => { S.enLinea = true; estado(); if (S.modo === 'sesion') cargar(); });
+window.addEventListener('offline', () => marcarRed(false));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.modo === 'sesion' && pendientes()) enviarCola(); });
+if (!P.configurado) $('#app').innerHTML = '<p style="padding:20px">Configura SUPABASE_URL y SUPABASE_ANON en assets/pyd-config.js.</p>';
+else sb.auth.onAuthStateChange((ev, ses) => {
+  if (ses && (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN')) setTimeout(() => entrar(ses.user?.email));
+  if (!ses && ev === 'INITIAL_SESSION') { if (!navigator.onLine && M.perfil && Object.keys(M.listas).length) modoSinSesion(); else pantallaLogin(); }
+  if (ev === 'SIGNED_OUT' && S.modo !== '') { clearInterval(S.timer); localStorage.removeItem('pyd.staff'); pantallaLogin('Tu sesión terminó. Vuelve a ingresar.'); }
+});
+</script>
+</body>
+</html>
